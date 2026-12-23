@@ -1,3 +1,4 @@
+let golpe = 1, guardia = 1;
 let usuarioActual = "Entrenador";
 let idUsuarioActual = localStorage.getItem('pokeGachaIdUsuario') || null;
 
@@ -800,7 +801,7 @@ function ejecutarAtaqueTorneo() {
     if (!pokemonJugadorActivo || !pokemonRivalActivo || btn.disabled) return;
     btn.disabled = true;
     const mult = TABLA_TIPOS[pokemonJugadorActivo.tipo]?.[pokemonRivalActivo.tipo] ?? 1.0;
-    const danio = Math.round((18 + (pokemonJugadorActivo.nivel * 5)) * mult);
+    const danio = Math.max(golpe ? 5 : 0, Math.round(((18 + (pokemonJugadorActivo.nivel * 5)) * mult) * golpe));
 
     hpRivalTorneoActual = Math.max(0, hpRivalTorneoActual - danio);
     document.getElementById('hp-lider-torneo').style.width = `${(hpRivalTorneoActual / hpRivalTorneoMax) * 100}%`;
@@ -816,7 +817,7 @@ function ejecutarAtaqueTorneo() {
 
     setTimeout(() => {
         const multR = TABLA_TIPOS[pokemonRivalActivo.tipo]?.[pokemonJugadorActivo.tipo] ?? 1.0;
-        const danioR = Math.round((12 + (pokemonRivalActivo.nivel * 4)) * multR);
+        const danioR = Math.round(((12 + (pokemonRivalActivo.nivel * 4)) * multR) * guardia);
 
         hpJugadorTorneoActual = Math.max(0, hpJugadorTorneoActual - danioR);
         document.getElementById('hp-jugador-torneo').style.width = `${(hpJugadorTorneoActual / hpJugadorTorneoMax) * 100}%`;
@@ -1038,7 +1039,7 @@ async function buscarRival() {
 function ejecutarAtaque() {
     if (!pokemonLuchador || !pokemonRival || hpJugadorActual <= 0 || hpRivalActual <= 0) return;
     const mult = TABLA_TIPOS[pokemonLuchador.tipo]?.[pokemonRival.tipo] ?? 1.0;
-    const danio = Math.round((15 + (pokemonLuchador.nivel * 5)) * mult);
+    const danio = Math.max(golpe ? 5 : 0, Math.round(((15 + (pokemonLuchador.nivel * 5)) * mult) * golpe));
 
     hpRivalActual = Math.max(0, hpRivalActual - danio);
     document.getElementById('hp-rival').style.width = `${(hpRivalActual / hpRivalMax) * 100}%`;
@@ -1048,7 +1049,7 @@ function ejecutarAtaque() {
     reproducirSonido(pokemonLuchador.tipo === 'electric' ? 'ataque_electrico' : pokemonLuchador.tipo === 'fire' ? 'ataque_fuego' : 'golpe');
 
     if (hpRivalActual <= 0) {
-        const premio = 150 + (pokemonRival.nivel * 20);
+        const premio = (150 + (pokemonRival.nivel * 20)) * eventoActual().arena;
         monedas += premio; stats.ganadosTotales += premio; stats.victoriasTotales++; stats.victoriasHoy++;
         reproducirSonido('victoria');
         document.getElementById('btn-atacar').disabled = true; document.getElementById('btn-iniciar-batalla').disabled = false;
@@ -1059,7 +1060,7 @@ function ejecutarAtaque() {
     setTimeout(() => {
         if (hpRivalActual <= 0) return;
         const multR = TABLA_TIPOS[pokemonRival.tipo]?.[pokemonLuchador.tipo] ?? 1.0;
-        const danioR = Math.round((10 + (pokemonRival.nivel * 4)) * multR);
+        const danioR = Math.round(((10 + (pokemonRival.nivel * 4)) * multR) * guardia);
         hpJugadorActual = Math.max(0, hpJugadorActual - danioR);
         document.getElementById('hp-jugador').style.width = `${(hpJugadorActual / hpJugadorMax) * 100}%`;
         document.getElementById('text-hp-jugador').innerText = `${hpJugadorActual} / ${hpJugadorMax} HP`;
@@ -1148,7 +1149,7 @@ function reclamarDiario() {
 }
 
 function obtenerPokemonAleatorioConfig() {
-    const prob = (stats.sinLegendario || 0) >= 49 ? 0 : Math.random() * 100; let pokemonId, rareza, valorBase, nivelInicial = 1;
+    const prob = (stats.sinLegendario || 0) >= 49 ? 0 : Math.random() * 100 * eventoActual().suerte; let pokemonId, rareza, valorBase, nivelInicial = 1;
     if (maquinaActual === 'master') {
         if (prob < 35) { pokemonId = POOL_LEGENDARIOS[Math.floor(Math.random() * POOL_LEGENDARIOS.length)]; rareza = 'Legendario'; valorBase = 500; nivelInicial = 35; }
         else if (prob < 75) { pokemonId = POOL_EPICOS[Math.floor(Math.random() * POOL_EPICOS.length)]; rareza = 'Epico'; valorBase = 180; nivelInicial = 35; }
@@ -1169,7 +1170,7 @@ function obtenerPokemonAleatorioConfig() {
         else if (prob < 45) { pokemonId = POOL_RAROS[Math.floor(Math.random() * POOL_RAROS.length)]; rareza = 'Raro'; valorBase = 60; nivelInicial = 15; }
         else { pokemonId = POOL_COMUNES[Math.floor(Math.random() * POOL_COMUNES.length)]; rareza = 'Comun'; valorBase = 20; nivelInicial = 1; }
     }
-    const esShiny = Math.random() < 0.02; if (esShiny) valorBase *= 3;
+    const esShiny = Math.random() < 0.02 * eventoActual().shiny; if (esShiny) valorBase *= 3;
     stats.sinLegendario = rareza === 'Legendario' ? 0 : (stats.sinLegendario || 0) + 1;
     return { pokemonId, rareza, valorBase, esShiny, nivelInicial };
 }
@@ -1339,7 +1340,7 @@ async function iniciarPisoTorre() {
     const dp = LIDERES_TORRE.find(l => l.piso === pisoTorreActual) || LIDERES_TORRE[LIDERES_TORRE.length - 1];
 
     const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${dp.idPoke}`); const datos = await res.json();
-    liderTorreActual = { nombre: dp.nombre, pokemonNombre: datos.name, sprite: datos.sprites.front_default, nivel: pisoTorreActual * 5, recompensa: dp.recompensa };
+    liderTorreActual = { tipo: datos.types[0].type.name, nombre: dp.nombre, pokemonNombre: datos.name, sprite: datos.sprites.front_default, nivel: pisoTorreActual * 5, recompensa: dp.recompensa };
     hpLiderTorreMax = Math.round(150 + (pisoTorreActual * 50)); hpLiderTorreActual = hpLiderTorreMax;
 
     document.getElementById('nombre-lider-torre').innerText = `${liderTorreActual.nombre} (${liderTorreActual.pokemonNombre})`;
@@ -1356,7 +1357,7 @@ function ejecutarAtaqueTorre() {
     const btn = document.getElementById('btn-atacar-torre');
     if (btn.disabled) return;
     btn.disabled = true;
-    const danio = Math.round(20 + (pokemonLuchadorTorre.nivel * 6));
+    const danio = Math.max(golpe ? 5 : 0, Math.round((20 + (pokemonLuchadorTorre.nivel * 6)) * golpe * (TABLA_TIPOS[pokemonLuchadorTorre.tipo]?.[liderTorreActual.tipo] ?? 1)));
     hpLiderTorreActual = Math.max(0, hpLiderTorreActual - danio);
     document.getElementById('hp-lider-torre').style.width = `${(hpLiderTorreActual / hpLiderTorreMax) * 100}%`;
     document.getElementById('text-hp-lider-torre').innerText = `${hpLiderTorreActual} / ${hpLiderTorreMax} HP`;
@@ -1375,7 +1376,7 @@ function ejecutarAtaqueTorre() {
 
     setTimeout(() => {
         btn.disabled = false;
-        const danioL = Math.round(15 + (pisoTorreActual * 6));
+        const danioL = Math.round((15 + (pisoTorreActual * 6)) * guardia);
         hpJugadorTorreActual = Math.max(0, hpJugadorTorreActual - danioL);
         document.getElementById('hp-jugador-torre').style.width = `${(hpJugadorTorreActual / hpJugadorTorreMax) * 100}%`;
         document.getElementById('text-hp-jugador-torre').innerText = `${hpJugadorTorreActual} / ${hpJugadorTorreMax} HP`;

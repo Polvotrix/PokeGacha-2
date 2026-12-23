@@ -356,3 +356,16 @@ header { background: #171f3f; border-top: 5px solid #fbbf24; border-bottom-color
 #grid-x10 .card-pokemon:nth-child(9) { animation-delay: 1.35s; }
 #grid-x10 .card-pokemon:nth-child(10) { animation-delay: 1.50s; }
 @keyframes voltear { from { transform: rotateY(90deg) scale(.7); opacity: 0; } }
+
+.banner-evento { background: linear-gradient(90deg, #7c2d92, #b45309); text-align: center; padding: 8px 12px; font-weight: 600; font-size: .85rem; }
+.movimientos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 2; width: 100%; }
+.movimientos small { display: block; font-weight: 400; font-size: .7rem; opacity: .8; }
+.battle-controls { display: flex; flex-wrap: wrap; gap: 10px; }
+.battle-controls.hidden { display: none; }
+.battle-controls > p { width: 100%; text-align: center; color: #fbbf24; font-size: .85rem; }
+#grid-inventario .card-pokemon { cursor: pointer; }
+#grid-inventario .mas { display: none; }
+.ficha-img { width: 160px; align-self: center; image-rendering: pixelated; }
+#ficha { gap: 10px; }
+.ficha-datos label { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; }
+.ficha-datos meter { width: 60%; }
