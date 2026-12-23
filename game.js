@@ -312,7 +312,6 @@ function inicializarJugadorOnline() {
 
     cargarPartida();
     actualizarUI();
-    inicializarPeerJS();
 }
 
 function inicializarPeerJS() {

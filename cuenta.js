@@ -70,9 +70,8 @@ async function cargarCuenta(usuario) {
     inicializarJugadorOnline();
     document.getElementById('nombre-usuario-display').innerText = usuarioActual = miNombre;
     document.getElementById('login').classList.add('hidden');
-    latido(); pintarAmigos();
+    latido();
     setInterval(latido, 60000);
-    setInterval(pintarAmigos, 60000);
 }
 
 function latido() {

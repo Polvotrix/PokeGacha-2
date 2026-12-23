@@ -3,18 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pokémon Gacha Master - FX Audio & Animaciones 8-Bit</title>
+    <title>PokeGacha</title>
 
     <!-- FAVICON -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23ef4444'/><path d='M2,50 A48,48 0 0,0 98,50 Z' fill='white'/><line x1='2' y1='50' x2='98' y2='50' stroke='%23111' stroke-width='8'/><circle cx='50' cy='50' r='14' fill='white' stroke='%23111' stroke-width='8'/></svg>">
 
-    <meta property="og:title" content="🔴 Pokémon Gacha Master">
+    <meta property="og:title" content="PokeGacha">
     <meta property="og:description" content="¡Combate con FX Chiptune 8-Bit y Animaciones Visuales de Ataque!">
     <meta property="og:type" content="website">
     <meta property="og:theme-color" content="#ef4444">
 
-    <!-- SERVIDOR PEERJS -->
-    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
@@ -191,12 +189,11 @@
 
     <div id="app-container" class="app-container">
         <header>
-            <div class="logo">🔴 PokeGacha UI 8-Bit</div>
+            <div class="logo">PokeGacha</div>
             <div class="header-right">
                 <div class="user-badge">
                     👤 <span id="nombre-usuario-display">Entrenador</span> 
                     <span id="id-usuario-display" class="id-badge" style="display:none">#12345</span>
-                    <span id="status-online-badge" class="badge-online">🌐 ONLINE</span>
                 </div>
                 <button id="btn-audio" class="btn-audio" onclick="alternarAudio()" title="Silenciar / Activar Sonido">🔊 FX & Chiptune: ON</button>
                 <button class="btn-codigo" onclick="abrirModalCodigo()">🎟️ Código</button>
@@ -216,7 +213,6 @@
                 <button class="btn-tab" onclick="cambiarPestana('batalla')">⚔️ Arena 1v1</button>
                 <button class="btn-tab" onclick="cambiarPestana('torre')">🏰 Torre</button>
                 <button class="btn-tab" onclick="cambiarPestana('minijuego')">🎰 Casino</button>
-                <button class="btn-tab" onclick="cambiarPestana('amigos')">👥 Amigos & PvP</button>
                 <button class="btn-tab" onclick="cambiarPestana('gts')">🌐 GTS</button>
                 <button class="btn-tab" onclick="cambiarPestana('pokedex')">📖 Pokédex (<span id="pokedex-count">0</span>)</button>
 </nav>
@@ -585,61 +581,6 @@
             </section>
         </main>
 
-        <!-- 8. VISTA AMIGOS & PVP DIRECTO -->
-        <main id="vista-amigos" class="vista-seccion hidden">
-            <div class="sidebar-container">
-                <section class="gacha-section">
-                    <h2>Conectar Amigo Online 🌐</h2>
-                    <div class="input-amigo-box" style="display:none">
-                        <input type="text" id="input-nuevo-amigo" placeholder="Ej: 84920" maxlength="5">
-                        <button class="btn-primary" onclick="conectarAmigoOnline()">Conectar</button>
-                    </div>
-                    <h3>Tus amigos</h3>
-<div class="input-amigo-box"><input id="input-amigo-nombre" placeholder="Nombre de usuario" maxlength="16" onkeydown="if (event.key === 'Enter') agregarAmigo()"><button class="btn-primary" onclick="agregarAmigo()">Añadir</button></div>
-<div id="lista-amigos" class="lista-amigos-container"></div>
-<div id="estado-conexion-amigo" class="log-batalla" style="font-size: 0.8rem; text-align: center; color: #9ca3af; padding: 15px; margin-top: 15px;">🔴 Sin amigo conectado.</div>
-                </section>
-            </div>
-
-            <section class="pokedex-container-full">
-                <h2>Centro PvP Directo e Intercambios 🔁⚔️</h2>
-                <div id="zona-intercambio-amigo" class="hidden">
-                    <h3 style="margin-bottom: 10px; color: #38bdf8;">Conectado con: <span id="nombre-amigo-intercambio">-</span></h3>
-
-                    <div style="background: #1e293b; border: 2px solid #facc15; border-radius: 12px; padding: 15px; margin-bottom: 20px; text-align: center;">
-                        <h4 style="color: #facc15; margin-bottom: 5px;">⚔️ Combate PvP en Tiempo Real</h4>
-                        <p style="font-size: 0.8rem; color: #9ca3af; margin-bottom: 12px;">Envía una solicitud para luchar con tu Pokémon activo actual contra tu amigo.</p>
-                        <button class="btn-primary" onclick="enviarDesafioPvp()">Enviarle Desafío PvP ⚔️</button>
-                    </div>
-
-                    <div id="arena-pvp-directa" class="battle-arena hidden" style="margin-bottom: 20px;">
-                        <div class="fighter-box">
-                            <h3 id="nombre-rival-pvp">Rival</h3>
-                            <div id="display-rival-pvp" class="fighter-display"><p>-</p></div>
-                            <div class="hp-bar-bg"><div id="hp-rival-pvp" class="hp-bar-fill" style="width: 100%;"></div></div>
-                            <span id="text-hp-rival-pvp">0 / 0 HP</span>
-                        </div>
-                        <div class="vs-badge">VS</div>
-                        <div class="fighter-box">
-                            <h3 id="nombre-jugador-pvp">Tú</h3>
-                            <div id="display-jugador-pvp" class="fighter-display"><p>-</p></div>
-                            <div class="hp-bar-bg"><div id="hp-jugador-pvp" class="hp-bar-fill" style="width: 100%;"></div></div>
-                            <span id="text-hp-jugador-pvp">0 / 0 HP</span>
-                        </div>
-                    </div>
-
-                    <div id="controles-pvp" class="battle-controls hidden" style="margin-bottom: 20px;">
-                        <button id="btn-atacar-pvp" class="btn-primary" onclick="ejecutarAtaquePvp()">⚡ Atacar al Amigo</button>
-                    </div>
-
-                    <h3>Regalar Pokémon:</h3>
-                    <div id="grid-inventario-intercambio" class="grid-inventario" style="margin-top: 10px;"></div>
-                </div>
-
-                <div id="msg-sin-amigo-seleccionado" class="log-batalla" style="text-align: center; padding: 40px; color: #6b7280;">👈 Añade a tu amigo por su nombre y pulsa Conectar para activar el PvP e Intercambios.</div>
-            </section>
-        </main>
-
         <!-- 9. VISTA GTS -->
         <main id="vista-gts" class="vista-seccion hidden">
             <div class="sidebar-container">
@@ -714,6 +655,6 @@
 </div></div>
 <script src="extras.js"></script>
 <script src="gts.js"></script>
-<script src="amigos.js"></script>
+<script src="fx.js"></script>
 </body>
 </html>

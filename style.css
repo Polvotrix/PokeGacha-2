@@ -302,3 +302,57 @@ header { flex-wrap: wrap; row-gap: 14px; background: linear-gradient(#e5484d 0 6
 .barra-xp { height: 100%; background: #38bdf8; }
 #resumen-expedicion { display: flex; gap: 8px; }
 #resumen-expedicion select { flex: 1; min-width: 0; background: #0f1630; color: #fff; border-radius: 8px; padding: 8px; }
+
+/* RENOVACIÓN */
+body { background: radial-gradient(circle at 15% 10%, #3b2a6b, transparent 45%), radial-gradient(circle at 85% 0, #12446b, transparent 45%), #090d1c fixed; }
+header { background: #171f3f; border-top: 5px solid #fbbf24; border-bottom-color: #2c3761; }
+.logo { font-size: 2rem; letter-spacing: -1px; color: #fbbf24; text-shadow: 0 3px 0 #b45309; }
+.gacha-section, .inventario-section, .pokedex-container-full, .intercambio-section { background: linear-gradient(170deg, #202b52, #151d39); box-shadow: 0 10px 25px rgba(0,0,0,.35); }
+.casino-card { background: linear-gradient(#24154a, #120d29); border-color: #7c3aed; box-shadow: inset 0 0 30px rgba(124,58,237,.25); }
+.apuestas { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 10px; }
+.apuestas button { background: #0f1630; color: #fff; border: 2px solid #3d4b80; border-radius: 20px; padding: 6px 14px; cursor: pointer; }
+.apuestas button.activa { background: #fbbf24; color: #1a1300; border-color: #fde68a; }
+.tabla-premios { font-size: .75rem; color: #b8c1e0; margin: 8px 0; }
+.rueda-marco { position: relative; margin: 10px 0; }
+.rueda-marco::before { content: "▼"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); color: #fff; z-index: 2; }
+.rueda { width: 170px; height: 170px; border-radius: 50%; border: 6px solid #fde68a; background: conic-gradient(#fbbf24 0 3%, #a855f7 0 15%, #3b82f6 0 40%, #1f2937 0); transition: transform 3s cubic-bezier(.15,.7,.1,1); }
+.slot-reel.gira { border-color: #fbbf24; text-shadow: 0 8px 4px rgba(255,255,255,.4); }
+.slot-reel.gana { background: #713f12; border-color: #fde68a; box-shadow: 0 0 18px #fbbf24; }
+
+/* CÁPSULAS (diseño propio en forma de gema) */
+.pokeball-mini, .pokeball-grande, .pokeball-grande.super, .pokeball-grande.ultra, .pokeball-grande.master, .capsula { --c: #f43f5e; border: none; border-radius: 0; background: linear-gradient(135deg, #fff, var(--c) 45%, #1e1b4b); clip-path: polygon(50% 0, 95% 28%, 80% 85%, 50% 100%, 20% 85%, 5% 28%); }
+.pokeball-mini::after, .pokeball-grande::after { display: none; }
+.super-ball, .pokeball-grande.super, .capsula.super { --c: #0ea5e9; }
+.ultra-ball, .pokeball-grande.ultra, .capsula.ultra { --c: #f59e0b; }
+.master-ball, .pokeball-grande.master, .capsula.master { --c: #a855f7; }
+.glass-dome.agitar > * { animation: brinco .35s infinite alternate; }
+.glass-dome.agitar > :nth-child(2) { animation-delay: .12s; }
+.glass-dome.agitar > :nth-child(3) { animation-delay: .22s; }
+@keyframes brinco { to { transform: translateY(-55px) rotate(200deg); } }
+
+.apertura { --brillo: #94a3b8; position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; background: rgba(5,7,18,.94); }
+.apertura[hidden] { display: none; }
+.apertura.r-Raro { --brillo: #3b82f6; } .apertura.r-Epico { --brillo: #a855f7; } .apertura.r-Legendario { --brillo: #fbbf24; } .apertura.shiny { --brillo: #22d3ee; }
+#apertura-centro { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#apertura-centro h2 { text-transform: capitalize; font-size: 2rem; }
+.capsula { width: 130px; height: 150px; animation: cargar 1.5s ease-in forwards; }
+@keyframes cargar { 10%, 30%, 50% { transform: rotate(-12deg); } 20%, 40%, 60% { transform: rotate(12deg); } 70% { transform: scale(.85); filter: brightness(1.3); } 100% { transform: scale(1.35); filter: brightness(3); } }
+.rayos { position: absolute; width: 200vmax; height: 200vmax; opacity: 0; background: repeating-conic-gradient(var(--brillo) 0 8deg, transparent 8deg 24deg); -webkit-mask: radial-gradient(#000, transparent 55%); mask: radial-gradient(#000, transparent 55%); }
+.revelado .rayos { opacity: .45; animation: girar 14s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.revelado img { width: 220px; image-rendering: pixelated; filter: drop-shadow(0 0 25px var(--brillo)); animation: aparecer .7s cubic-bezier(.2,1.6,.4,1); }
+@keyframes aparecer { from { transform: scale(0); filter: brightness(8); } }
+.chispas i { position: absolute; top: 110px; left: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--brillo); animation: chispa 1s ease-out forwards; }
+@keyframes chispa { from { transform: rotate(var(--a)) translateX(0); } to { transform: rotate(var(--a)) translateX(var(--d)); opacity: 0; } }
+#grid-x10 .card-pokemon { animation: voltear .5s backwards; }
+#grid-x10 .card-pokemon:nth-child(1) { animation-delay: 0.15s; }
+#grid-x10 .card-pokemon:nth-child(2) { animation-delay: 0.30s; }
+#grid-x10 .card-pokemon:nth-child(3) { animation-delay: 0.45s; }
+#grid-x10 .card-pokemon:nth-child(4) { animation-delay: 0.60s; }
+#grid-x10 .card-pokemon:nth-child(5) { animation-delay: 0.75s; }
+#grid-x10 .card-pokemon:nth-child(6) { animation-delay: 0.90s; }
+#grid-x10 .card-pokemon:nth-child(7) { animation-delay: 1.05s; }
+#grid-x10 .card-pokemon:nth-child(8) { animation-delay: 1.20s; }
+#grid-x10 .card-pokemon:nth-child(9) { animation-delay: 1.35s; }
+#grid-x10 .card-pokemon:nth-child(10) { animation-delay: 1.50s; }
+@keyframes voltear { from { transform: rotateY(90deg) scale(.7); opacity: 0; } }
