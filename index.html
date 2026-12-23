@@ -203,6 +203,8 @@
                 <button class="btn-audio" onclick="exportarPartida()">💾 Guardar copia</button>
 <label class="btn-audio">📂 Cargar copia<input type="file" accept=".json" hidden onchange="importarPartida(this)"></label>
 <button class="btn-audio" onclick="cerrarSesion()">Cerrar sesión</button>
+<button class="btn-audio" onclick="abrirResumen()">📋 Mi entrenador</button>
+<button class="btn-audio btn-peligro" onclick="reiniciarProgreso()">🗑️ Reiniciar</button>
 <button id="btn-diario" class="btn-diario" onclick="reclamarDiario()">🎁 Diario</button>
                 <div id="monedas-display">💰 <span id="cant-monedas">500</span> Pokedólares</div>
             </div>
@@ -700,5 +702,16 @@
 <script src="firebase-config.js"></script>
 <script src="game.js"></script>
 <script src="cuenta.js"></script>
+<div id="modal-resumen" class="modal-overlay hidden">
+<div class="modal-content modal-codigo-content">
+<h2>Mi entrenador</h2>
+<div id="resumen-nivel"></div>
+<div id="resumen-datos" class="rejilla-datos"></div>
+<h3>Expedición</h3>
+<p class="desc-pokedex">Envía un Pokémon 10 minutos y vuelve con Pokedólares.</p>
+<div id="resumen-expedicion"></div>
+<button class="btn-secondary" onclick="document.getElementById('modal-resumen').classList.add('hidden')">Cerrar</button>
+</div></div>
+<script src="extras.js"></script>
 </body>
 </html>
