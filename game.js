@@ -324,20 +324,21 @@ function inicializarPeerJS() {
 function conectarAmigoOnline() {
     const idA = String(document.getElementById('input-nuevo-amigo').value.trim());
     if (!idA || idA.length !== 5 || idA === String(idUsuarioActual)) { alert("❌ ID inválido."); return; }
-    document.getElementById('estado-conexion-amigo').innerText = `⏳ Conectando con #${idA}...`;
+    document.getElementById('estado-conexion-amigo').innerText = '⏳ Conectando...';
     configurarEventosConexion(peer.connect(`pokegacha-${idA}`));
 }
 
 function configurarEventosConexion(conn) {
-    conn.on('open', () => {
+    conn.on('open', async () => {
         conexionPeerActiva = conn;
         const idA = conn.peer.replace('pokegacha-', '');
-        document.getElementById('estado-conexion-amigo').innerText = `🟢 CONECTADO con #${idA}`;
+        const nombreA = await nombreDeAmigo(idA);
+        document.getElementById('estado-conexion-amigo').innerText = `🟢 CONECTADO con ${nombreA}`;
         document.getElementById('msg-sin-amigo-seleccionado').classList.add('hidden');
         document.getElementById('zona-intercambio-amigo').classList.remove('hidden');
-        document.getElementById('nombre-amigo-intercambio').innerText = `Entrenador #${idA}`;
+        document.getElementById('nombre-amigo-intercambio').innerText = nombreA;
         renderizarGridIntercambio();
-        alert(`🎉 ¡Conectado con #${idA}!`);
+        alert(`🎉 ¡Conectado con ${nombreA}!`);
     });
 
     conn.on('data', (data) => {

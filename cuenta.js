@@ -79,6 +79,13 @@ function latido() {
     db.collection('perfiles').doc(miNombre).set({ uid, idJugador: idUsuarioActual, visto: Date.now() }).catch(console.error);
 }
 
+async function nombreDeAmigo(id) {
+    try {
+        const res = await db.collection('perfiles').where('idJugador', '==', id).limit(1).get();
+        return res.empty ? 'tu amigo' : res.docs[0].id;
+    } catch (e) { return 'tu amigo'; }
+}
+
 async function agregarAmigo() {
     const nombre = document.getElementById('input-amigo-nombre').value.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,16}$/.test(nombre) || nombre === miNombre || amigos.includes(nombre)) return alert('Escribe otro nombre de usuario.');

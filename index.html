@@ -195,7 +195,7 @@
             <div class="header-right">
                 <div class="user-badge">
                     👤 <span id="nombre-usuario-display">Entrenador</span> 
-                    <span id="id-usuario-display" class="id-badge">#12345</span>
+                    <span id="id-usuario-display" class="id-badge" style="display:none">#12345</span>
                     <span id="status-online-badge" class="badge-online">🌐 ONLINE</span>
                 </div>
                 <button id="btn-audio" class="btn-audio" onclick="alternarAudio()" title="Silenciar / Activar Sonido">🔊 FX & Chiptune: ON</button>
@@ -588,12 +588,12 @@
             <div class="sidebar-container">
                 <section class="gacha-section">
                     <h2>Conectar Amigo Online 🌐</h2>
-                    <div class="input-amigo-box">
+                    <div class="input-amigo-box" style="display:none">
                         <input type="text" id="input-nuevo-amigo" placeholder="Ej: 84920" maxlength="5">
                         <button class="btn-primary" onclick="conectarAmigoOnline()">Conectar</button>
                     </div>
                     <h3>Tus amigos</h3>
-<div class="input-amigo-box"><input id="input-amigo-nombre" placeholder="Nombre de usuario" maxlength="16"><button class="btn-primary" onclick="agregarAmigo()">Añadir</button></div>
+<div class="input-amigo-box"><input id="input-amigo-nombre" placeholder="Nombre de usuario" maxlength="16" onkeydown="if (event.key === 'Enter') agregarAmigo()"><button class="btn-primary" onclick="agregarAmigo()">Añadir</button></div>
 <div id="lista-amigos" class="lista-amigos-container"></div>
 <div id="estado-conexion-amigo" class="log-batalla" style="font-size: 0.8rem; text-align: center; color: #9ca3af; padding: 15px; margin-top: 15px;">🔴 Sin amigo conectado.</div>
                 </section>
@@ -634,7 +634,7 @@
                     <div id="grid-inventario-intercambio" class="grid-inventario" style="margin-top: 10px;"></div>
                 </div>
 
-                <div id="msg-sin-amigo-seleccionado" class="log-batalla" style="text-align: center; padding: 40px; color: #6b7280;">👈 Introduce el ID de tu amigo para activar el PvP e Intercambios.</div>
+                <div id="msg-sin-amigo-seleccionado" class="log-batalla" style="text-align: center; padding: 40px; color: #6b7280;">👈 Añade a tu amigo por su nombre y pulsa Conectar para activar el PvP e Intercambios.</div>
             </section>
         </main>
 
