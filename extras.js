@@ -54,7 +54,7 @@ function pintarExpedicion() {
     boton.className = 'btn-primary';
     boton.textContent = 'Enviar';
     boton.onclick = () => {
-        stats.expedicion = { id: Number(lista.value), fin: Date.now() + 600000 };
+        stats.expedicion = { id: Number(lista.value), fin: Date.now() + 1800000 };
         guardarPartida(); pintarExpedicion();
     };
     caja.append(lista, boton);
@@ -64,7 +64,7 @@ function cobrarExpedicion() {
     const viaje = stats.expedicion;
     const poke = viaje && inventario.find(p => p.instanciaId === viaje.id);
     if (!poke || Date.now() < viaje.fin) return;
-    const premio = 150 + poke.nivel * 10;
+    const premio = 60 + poke.nivel * 3;
     delete stats.expedicion;
     monedas += premio; stats.ganadosTotales += premio;
     reproducirSonido('victoria'); actualizarUI(); pintarResumen();

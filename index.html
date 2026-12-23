@@ -202,6 +202,7 @@
 <button class="btn-audio" onclick="cerrarSesion()">Cerrar sesión</button>
 <button class="btn-audio" onclick="abrirResumen()">📋 Mi entrenador</button>
 <button class="btn-audio btn-peligro" onclick="reiniciarProgreso()">🗑️ Reiniciar</button>
+<button class="btn-audio" onclick="abrirTutorial()">❓ Ayuda</button>
 <button id="btn-diario" class="btn-diario" onclick="reclamarDiario()">🎁 Diario</button>
                 <div id="monedas-display">💰 <span id="cant-monedas">500</span> Pokedólares</div>
             </div>
@@ -215,6 +216,7 @@
                 <button class="btn-tab" onclick="cambiarPestana('minijuego')">🎰 Casino</button>
                 <button class="btn-tab" onclick="cambiarPestana('gts')">🌐 GTS</button>
                 <button class="btn-tab" onclick="cambiarPestana('pokedex')">📖 Pokédex (<span id="pokedex-count">0</span>)</button>
+<button class="btn-tab" onclick="cambiarPestana('ranking')">🥇 Ranking</button>
 </nav>
 </header>
 <div id="banner-evento" class="banner-evento"></div>
@@ -608,7 +610,14 @@
         </main>
     </div>
 
-    <!-- MODALES -->
+    <main id="vista-ranking" class="vista-seccion vista-unica hidden">
+<section class="pokedex-container-full">
+<h2>Clasificación global</h2>
+<div class="orden-ranking"><button data-campo="pokedex">Pokédex</button><button data-campo="victorias">Victorias</button><button data-campo="racha">Racha</button></div>
+<ol id="lista-ranking"></ol>
+</section>
+</main>
+<!-- MODALES -->
     <div id="modal-codigo" class="modal-overlay hidden">
         <div class="modal-content modal-codigo-content">
             <h2>🎟️ Canjear Código</h2>
@@ -650,7 +659,7 @@
 <div id="resumen-nivel"></div>
 <div id="resumen-datos" class="rejilla-datos"></div>
 <h3>Expedición</h3>
-<p class="desc-pokedex">Envía un Pokémon 10 minutos y vuelve con Pokedólares.</p>
+<p class="desc-pokedex">Envía un Pokémon 30 minutos y vuelve con Pokedólares.</p>
 <div id="resumen-expedicion"></div>
 <button class="btn-secondary" onclick="document.getElementById('modal-resumen').classList.add('hidden')">Cerrar</button>
 </div></div>
@@ -659,5 +668,10 @@
 <script src="fx.js"></script>
 <div id="modal-ficha" class="modal-overlay hidden"><div class="modal-content modal-codigo-content" id="ficha"></div></div>
 <script src="mas.js"></script>
+<div id="modal-tutorial" class="modal-overlay hidden"><div class="modal-content modal-codigo-content">
+<h2 id="tutorial-titulo"></h2><p id="tutorial-texto"></p>
+<div class="modal-actions"><button class="btn-secondary" id="tutorial-saltar">Cerrar</button><button class="btn-primary" id="tutorial-seguir">Siguiente</button></div>
+</div></div>
+<script src="ranking.js"></script>
 </body>
 </html>

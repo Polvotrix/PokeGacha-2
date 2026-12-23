@@ -369,3 +369,12 @@ header { background: #171f3f; border-top: 5px solid #fbbf24; border-bottom-color
 #ficha { gap: 10px; }
 .ficha-datos label { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; }
 .ficha-datos meter { width: 60%; }
+
+.orden-ranking { display: flex; gap: 8px; margin: 10px 0; }
+.orden-ranking button { background: #0f1630; color: #fff; border: 2px solid #3d4b80; border-radius: 20px; padding: 6px 14px; cursor: pointer; }
+.orden-ranking button.activa { background: #fbbf24; color: #1a1300; }
+#lista-ranking { list-style-position: inside; }
+#lista-ranking li { padding: 10px 14px; border-bottom: 1px solid #2c3761; }
+#lista-ranking li span { margin-left: 6px; }
+#lista-ranking li strong { float: right; color: #fbbf24; }
+#lista-ranking li.yo { background: #2b3566; border-radius: 8px; }

@@ -1,3 +1,4 @@
+const valorVenta = p => Math.round(p.valorBase * 0.5) + p.nivel * 2;
 let golpe = 1, guardia = 1;
 let usuarioActual = "Entrenador";
 let idUsuarioActual = localStorage.getItem('pokeGachaIdUsuario') || null;
@@ -768,10 +769,11 @@ async function cargarSiguienteRivalTorneo() {
     pokemonRivalActivo.indexEquipo++;
 
     if (pokemonRivalActivo.indexEquipo >= rivalInfo.equipoIds.length) {
-        monedas += rivalInfo.recompensa; stats.ganadosTotales += rivalInfo.recompensa;
+        const premioLiga = insigniasObtenidas.includes(rivalInfo.id) ? Math.round(rivalInfo.recompensa * 0.2) : rivalInfo.recompensa;
+        monedas += premioLiga; stats.ganadosTotales += premioLiga;
         if (!insigniasObtenidas.includes(rivalInfo.id)) insigniasObtenidas.push(rivalInfo.id);
         reproducirSonido('victoria');
-        mostrarResumenTorneoLiga(`🏆 ¡HAS GANADO EL TORNEO CONTRA ${rivalInfo.nombre}! +${rivalInfo.recompensa} 💰 e Insignia Obtenida 🎉`, 'ganado');
+        mostrarResumenTorneoLiga(`🏆 ¡HAS GANADO EL TORNEO CONTRA ${rivalInfo.nombre}! +${premioLiga} 💰 e Insignia Obtenida 🎉`, 'ganado');
         document.getElementById('controles-torneo').classList.add('hidden');
         document.getElementById('btn-desafiar-torneo').disabled = false;
         rivalTorneoIndex++;
@@ -999,7 +1001,9 @@ function cerrarModalCodigo() { reproducirSonido('normal'); document.getElementBy
 
 function canjearCodigo() {
     const code = document.getElementById('input-codigo').value.trim().toUpperCase(); if (!code) return;
+    if ((stats.codigos || []).includes(code)) return alert('Ese código ya lo has usado.');
     if (CODIGOS_VALIDOS[code]) {
+        stats.codigos = [...(stats.codigos || []), code];
         const promo = CODIGOS_VALIDOS[code]; monedas += promo.recompensa; stats.ganadosTotales += promo.recompensa;
         reproducirSonido('legendario'); actualizarUI(); cerrarModalCodigo(); alert(`🎉 ¡Código aceptado! +${promo.recompensa} 💰`);
     } else alert("❌ Código inválido.");
@@ -1049,7 +1053,7 @@ function ejecutarAtaque() {
     reproducirSonido(pokemonLuchador.tipo === 'electric' ? 'ataque_electrico' : pokemonLuchador.tipo === 'fire' ? 'ataque_fuego' : 'golpe');
 
     if (hpRivalActual <= 0) {
-        const premio = (150 + (pokemonRival.nivel * 20)) * eventoActual().arena;
+        const premio = (60 + (pokemonRival.nivel * 6)) * eventoActual().arena;
         monedas += premio; stats.ganadosTotales += premio; stats.victoriasTotales++; stats.victoriasHoy++;
         reproducirSonido('victoria');
         document.getElementById('btn-atacar').disabled = true; document.getElementById('btn-iniciar-batalla').disabled = false;
@@ -1239,7 +1243,7 @@ function venderPokemon(instanciaId) {
     reproducirSonido('normal'); const idx = inventario.findIndex(p => p.instanciaId === instanciaId);
     if (idx !== -1) {
         const poke = inventario[idx]; if (poke.favorito) return alert('★ Quita el favorito antes de venderlo.');
-        const v = poke.valorBase + (poke.nivel * 15);
+        const v = valorVenta(poke);
         if ((poke.esShiny || poke.rareza === 'Legendario' || poke.rareza === 'Epico') && !confirm(`¿Vender a ${poke.nombre} por ${v} 💰?`)) return;
         monedas += v; stats.ganadosTotales += v; seleccionadosFusion = seleccionadosFusion.filter(id => id !== instanciaId);
         inventario.splice(idx, 1); actualizarUI();
@@ -1252,7 +1256,7 @@ function venderDuplicados() {
     let ganancia = 0, nuevoInv = [];
     Object.values(mapas).forEach(g => {
         g.sort((a, b) => b.nivel - a.nivel); nuevoInv.push(g[0]);
-        for (let i = 1; i < g.length; i++) { if (g[i].favorito) { nuevoInv.push(g[i]); continue; } ganancia += g[i].valorBase + (g[i].nivel * 15); seleccionadosFusion = seleccionadosFusion.filter(id => id !== g[i].instanciaId); }
+        for (let i = 1; i < g.length; i++) { if (g[i].favorito) { nuevoInv.push(g[i]); continue; } ganancia += valorVenta(g[i]); seleccionadosFusion = seleccionadosFusion.filter(id => id !== g[i].instanciaId); }
     });
     if (ganancia > 0 && confirm(`¿Vender todos los duplicados por ${ganancia} 💰?`)) { monedas += ganancia; stats.ganadosTotales += ganancia; inventario = nuevoInv; actualizarUI(); alert(`Vendidos duplicados por ${ganancia} Pokedólares.`); }
 }
@@ -1316,7 +1320,7 @@ function renderizarInventarioGrid(lista) {
             <button class="btn-card btn-subir" onclick="equiparEscudoPermaDeath(${poke.instanciaId})">Poner Escudo 🛡️</button>
             <button class="btn-card btn-subir" ${maxL ? 'disabled' : ''} onclick="subirNivel(${poke.instanciaId})">${maxL ? 'MAX Nv. 100' : `Subir Nv. (${poke.nivel * 30} 💰)`}</button>
             ${PIEDRAS_POR_ID[poke.id] ? PIEDRAS_POR_ID[poke.id].map(([p, destino]) => `<button class="btn-card btn-seleccionar" onclick="usarPiedra(${poke.instanciaId}, '${p}', ${destino})">${NOMBRE_PIEDRA[p]}</button>`).join('') : ''}
-            <button class="btn-card btn-vender" onclick="venderPokemon(${poke.instanciaId})">Vender (+${poke.valorBase + (poke.nivel * 15)} 💰)</button>
+            <button class="btn-card btn-vender" onclick="venderPokemon(${poke.instanciaId})">Vender (+${valorVenta(poke)} 💰)</button>
             <button class="btn-card btn-seleccionar ${sel ? 'seleccionado' : ''}" onclick="seleccionarParaFusion(${poke.instanciaId})">${sel ? 'Quitar' : 'Fusionar'}</button>
             </details>
         `;
