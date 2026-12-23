@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Gacha Master - FX Audio & Animaciones 8-Bit</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23ef4444'/><path d='M2,50 A48,48 0 0,0 98,50 Z' fill='white'/><line x1='2' y1='50' x2='98' y2='50' stroke='%23111' stroke-width='8'/><circle cx='50' cy='50' r='14' fill='white' stroke='%23111' stroke-width='8'/></svg>">
+
+    <meta property="og:title" content="🔴 Pokémon Gacha Master">
+    <meta property="og:description" content="¡Combate con FX Chiptune 8-Bit y Animaciones Visuales de Ataque!">
+    <meta property="og:type" content="website">
+    <meta property="og:theme-color" content="#ef4444">
+
+    <!-- SERVIDOR PEERJS -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        #toast-container {
+            position: fixed;
+            top: 20px; right: 20px; z-index: 9999;
+            display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+        }
+
+        /* ANIMACIONES Y EFECTOS DE BATALLA */
+        .battle-arena {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen-shake {
+            animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        .hit-flash {
+            animation: flashRed 0.25s ease-out;
+        }
+
+        @keyframes flashRed {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(2.5) sepia(1) hue-rotate(-50deg) saturate(5); }
+            100% { filter: brightness(1); }
+        }
+
+        /* OVERLAY EFECTOS DE ATAQUE VISUALES */
+        .fx-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fx-slash {
+            width: 80px; height: 80px;
+            border-bottom: 6px solid #facc15;
+            box-shadow: 0 0 15px #facc15;
+            transform: rotate(-45deg) scale(0);
+            animation: animSlash 0.3s forwards ease-out;
+        }
+
+        @keyframes animSlash {
+            0% { transform: rotate(-45deg) scale(0); opacity: 1; }
+            50% { transform: rotate(-45deg) scale(1.5); opacity: 1; }
+            100% { transform: rotate(-45deg) scale(2); opacity: 0; }
+        }
+
+        .fx-fire {
+            width: 70px; height: 70px;
+            background: radial-gradient(circle, #f97316 20%, #ef4444 70%, transparent 100%);
+            border-radius: 50%;
+            filter: blur(2px);
+            animation: animFire 0.4s forwards ease-out;
+        }
+
+        @keyframes animFire {
+            0% { transform: scale(0.2); opacity: 1; }
+            50% { transform: scale(1.8); opacity: 0.9; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        .fx-spark {
+            width: 90px; height: 90px;
+            background: radial-gradient(circle, #facc15 30%, #eab308 80%, transparent 100%);
+            clip-path: polygon(50% 0%, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
+            animation: animSpark 0.35s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes animSpark {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.5) rotate(90deg); opacity: 1; }
+            100% { transform: scale(2.2) rotate(180deg); opacity: 0; }
+        }
+
+        /* NÚMEROS DE DAÑO FLOTANTES */
+        .damage-number {
+            position: absolute;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #ef4444;
+            text-shadow: 2px 2px 0px #000, -2px -2px 0px #000, 2px -2px 0px #000, -2px 2px 0px #000;
+            pointer-events: none;
+            animation: floatUpDamage 0.8s forwards ease-out;
+            z-index: 60;
+        }
+
+        .damage-number.critico {
+            color: #facc15;
+            font-size: 2rem;
+        }
+
+        @keyframes floatUpDamage {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            30% { transform: translateY(-15px) scale(1.3); }
+            100% { opacity: 0; transform: translateY(-40px) scale(1); }
+        }
+
+        .badge-permadeath {
+            background: #ef4444; color: white; font-size: 0.75rem; font-weight: 800;
+            padding: 4px 8px; border-radius: 6px; display: inline-block; margin-bottom: 8px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .badge-escudo {
+            background: #3b82f6; color: white; font-size: 0.65rem; font-weight: bold;
+            padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 2px;
+        }
+
+        .badge-online {
+            background: #10b981; color: white; font-size: 0.65rem; font-weight: bold;
+            padding: 2px 6px; border-radius: 4px; margin-left: 5px;
+        }
+
+        .grid-insignias {
+            display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; justify-content: center;
+        }
+
+        .insignia-card {
+            background: #1e293b; border: 2px solid #334155; border-radius: 10px;
+            padding: 8px 12px; text-align: center; font-size: 0.8rem; color: #64748b;
+        }
+
+        .insignia-card.obtenida {
+            border-color: #facc15; color: #facc15; background: rgba(250, 204, 21, 0.1);
+        }
+
+        .grid-tienda {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 15px;
+        }
+
+        .item-card {
+            background: #1e293b; border: 2px solid #334155; border-radius: 12px;
+            padding: 15px; text-align: center; display: flex; flex-direction: column; justify-content: space-between;
+        }
+
+        .item-card h4 { color: #facc15; margin-bottom: 5px; font-size: 1rem; }
+        .item-card p { color: #9ca3af; font-size: 0.8rem; margin-bottom: 10px; }
+        .item-precio { font-weight: bold; color: #38bdf8; margin-bottom: 10px; display: block; }
+
+        .grid-voltorb {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 280px; margin: 15px auto 0;
+        }
+        .celda-voltorb {
+            background: #334155; border: 2px solid #475569; border-radius: 8px;
+            height: 55px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: bold; cursor: pointer; user-select: none;
+            transition: transform 0.15s, background-color 0.2s;
+        }
+        .celda-voltorb:hover { transform: scale(1.05); border-color: #facc15; }
+        .celda-voltorb.revelada { background: #0f172a; cursor: default; }
+        .celda-voltorb.bomba { background: #ef4444; color: white; }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    </style>
+</head>
+<body>
+    <div id="toast-container"></div>
+
+    <div id="app-container" class="app-container">
+        <header>
+            <div class="logo">🔴 PokeGacha UI 8-Bit</div>
+            <div class="header-right">
+                <div class="user-badge">
+                    👤 <span id="nombre-usuario-display">Entrenador</span> 
+                    <span id="id-usuario-display" class="id-badge">#12345</span>
+                    <span id="status-online-badge" class="badge-online">🌐 ONLINE</span>
+                </div>
+                <button id="btn-audio" class="btn-audio" onclick="alternarAudio()" title="Silenciar / Activar Sonido">🔊 FX & Chiptune: ON</button>
+                <button class="btn-codigo" onclick="abrirModalCodigo()">🎟️ Código</button>
+                <button class="btn-audio" onclick="exportarPartida()">💾 Guardar copia</button>
+<label class="btn-audio">📂 Cargar copia<input type="file" accept=".json" hidden onchange="importarPartida(this)"></label>
+<button id="btn-diario" class="btn-diario" onclick="reclamarDiario()">🎁 Diario</button>
+                <div id="monedas-display">💰 <span id="cant-monedas">500</span> Pokedólares</div>
+            </div>
+        <nav class="tabs">
+                <button class="btn-tab active" onclick="cambiarPestana('juego')">🎮 Juego</button>
+                <button class="btn-tab" onclick="cambiarPestana('tienda')">🏪 PokeMart</button>
+                <button class="btn-tab" onclick="cambiarPestana('misiones')">🎯 Misiones</button>
+                <button class="btn-tab" onclick="cambiarPestana('torneo')">🏆 Liga 3v3</button>
+                <button class="btn-tab" onclick="cambiarPestana('batalla')">⚔️ Arena 1v1</button>
+                <button class="btn-tab" onclick="cambiarPestana('torre')">🏰 Torre</button>
+                <button class="btn-tab" onclick="cambiarPestana('minijuego')">🎰 Casino</button>
+                <button class="btn-tab" onclick="cambiarPestana('amigos')">👥 Amigos & PvP</button>
+                <button class="btn-tab" onclick="cambiarPestana('gts')">🌐 GTS</button>
+                <button class="btn-tab" onclick="cambiarPestana('pokedex')">📖 Pokédex (<span id="pokedex-count">0</span>)</button>
+</nav>
+</header>
+
+        <!-- 1. VISTA JUEGO PRINCIPAL -->
+        <main id="vista-juego" class="vista-seccion">
+            <div class="sidebar-container">
+                <section class="gacha-section">
+                    <h2>Máquina Gacha</h2>
+                    <div class="selector-maquinas">
+                        <button class="btn-maquina active" onclick="cambiarMaquina('normal', 100, this)">🔴 Normal (100)</button>
+                        <button class="btn-maquina" onclick="cambiarMaquina('super', 300, this)">🔵 Super (300)</button>
+                        <button class="btn-maquina" onclick="cambiarMaquina('ultra', 800, this)">⚫ Ultra (800)</button>
+                        <button class="btn-maquina btn-master" onclick="cambiarMaquina('master', 1500, this)">🟣 Master (1.500)</button>
+                    </div>
+
+                    <div class="gacha-machine-container" id="contenedor-maquina">
+                        <div class="glass-dome">
+                            <div class="pokeball-mini b1" id="mini-1"></div>
+                            <div class="pokeball-mini b2" id="mini-2"></div>
+                            <div class="pokeball-mini b3" id="mini-3"></div>
+                        </div>
+                        <div class="machine-base">
+                            <div id="pantalla-gacha" class="gacha-screen">
+                                <span class="placeholder-text">¡Tira para abrir!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="garantia" id="garantia"></p>
+<div class="gacha-buttons">
+                        <button id="btn-tirar" class="btn-primary" onclick="tirarGacha(1)">Abrir x1 (<span id="costo-x1">100</span> 💰)</button>
+                        <button id="btn-tirar-10" class="btn-primary btn-x10" onclick="tirarGacha(10)">Abrir x10 (<span id="costo-x10">900</span> 💰)</button>
+                    </div>
+                </section>
+
+                <section class="intercambio-section">
+                    <h2>Intercambio / Fusión ♻️</h2>
+                    <p class="desc-intercambio">Selecciona 3 Pokémon para fusionar y obtener uno Épico (Nv. 35+).</p>
+                    <div id="slots-intercambio" class="slots-intercambio">
+                        <div class="slot-vacio" data-slot="0">Slot 1</div>
+                        <div class="slot-vacio" data-slot="1">Slot 2</div>
+                        <div class="slot-vacio" data-slot="2">Slot 3</div>
+                    </div>
+                    <button id="btn-fusionar" class="btn-secondary" onclick="ejecutarFusion()" disabled>Fusionar (3 Pokémon)</button>
+                </section>
+            </div>
+
+            <section class="inventario-section">
+                <div class="inventario-header">
+                    <h2>Tu Colección</h2>
+                    <div class="inventario-actions">
+                        <button class="btn-action-top" onclick="venderDuplicados()">Vender Duplicados ♻️</button>
+                        <span class="badge-count"><span id="cant-pokemon">0</span> Pokémon</span>
+                    </div>
+                </div>
+
+                <div class="filtros-container">
+                    <input type="search" id="buscar-coleccion" placeholder="Buscar en tu colección" oninput="aplicarFiltrosInventario()">
+<select id="filtro-rareza" onchange="aplicarFiltrosInventario()">
+                        <option value="todas">Todas las Rarezas</option>
+                        <option value="Comun">Comunes</option>
+                        <option value="Raro">Raros</option>
+                        <option value="Epico">Épicos</option>
+                        <option value="Legendario">Legendarios</option>
+                        <option value="shiny">Solo Shiny ✨</option>
+                    </select>
+
+                    <select id="ordenar-por" onchange="aplicarFiltrosInventario()">
+                        <option value="recientes">Más Recientes</option>
+                        <option value="nivel">Mayor Nivel</option>
+                        <option value="rareza">Mayor Rareza</option>
+                        <option value="nombre">Nombre (A-Z)</option>
+                    </select>
+                </div>
+
+                <div id="grid-inventario" class="grid-inventario"></div>
+            </section>
+        </main>
+
+        <!-- 2. VISTA POKEMART -->
+        <main id="vista-tienda" class="vista-seccion vista-unica hidden">
+            <section class="pokedex-container-full">
+                <h2>🏪 Tienda Oficial PokeMart</h2>
+                <p class="desc-pokedex">Adquiere consumibles tácticos para potenciar y proteger a tus Pokémon.</p>
+
+                <div class="grid-tienda">
+                    <div class="item-card">
+                        <div>
+                            <h4>🍬 Caramelo Raro</h4>
+                            <p>Sube 1 Nivel instantáneamente al Pokémon que elijas.</p>
+                        </div>
+                        <div>
+                            <span class="item-precio">500 💰</span>
+                            <button class="btn-primary" style="width:100%;" onclick="comprarObjeto('carameloRaro', 500)">Comprar</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div>
+                            <h4>🛡️ Escudo Perma-Death</h4>
+                            <p>Otorga un escudo que salva al Pokémon de la muerte permanente 1 vez.</p>
+                        </div>
+                        <div>
+                            <span class="item-precio">2.500 💰</span>
+                            <button class="btn-primary" style="width:100%;" onclick="comprarObjeto('escudoPermaDeath', 2500)">Comprar</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div>
+                            <h4>🔥 Piedra Fuego</h4>
+                            <p>Evoluciona Pokémon especiales como Eevee, Vulpix, Growlithe.</p>
+                        </div>
+                        <div>
+                            <span class="item-precio">1.200 💰</span>
+                            <button class="btn-primary" style="width:100%;" onclick="comprarObjeto('piedraFuego', 1200)">Comprar</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div>
+                            <h4>💧 Piedra Agua</h4>
+                            <p>Evoluciona Pokémon especiales como Eevee, Poliwhirl, Staryu.</p>
+                        </div>
+                        <div>
+                            <span class="item-precio">1.200 💰</span>
+                            <button class="btn-primary" style="width:100%;" onclick="comprarObjeto('piedraAgua', 1200)">Comprar</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div>
+                            <h4>⚡ Piedra Trueno</h4>
+                            <p>Evoluciona Pokémon especiales como Pikachu o Eevee.</p>
+                        </div>
+                        <div>
+                            <span class="item-precio">1.200 💰</span>
+                            <button class="btn-primary" style="width:100%;" onclick="comprarObjeto('piedraTrueno', 1200)">Comprar</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card">
+                        <div>
+                            <h4>🧪 Poción Máxima</h4>
+                            <p>Restaura por completo los PS de tu luchador activo en combate.</p>
+                        </div>
+                        <div>
+                            <span class="item-precio">400 💰</span>
+                            <button class="btn-primary" style="width:100%;" onclick="comprarObjeto('pocionMaxima', 400)">Comprar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 25px; color: #facc15;">🎒 Tu Bolsa de Objetos:</h3>
+                <div id="bolsa-objetos-display" style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 10px;"></div>
+            </section>
+        </main>
+
+        <!-- 3. VISTA TORNEO Y LIGA POKÉMON (3v3) -->
+        <main id="vista-torneo" class="vista-seccion hidden">
+            <div class="sidebar-container">
+                <section class="gacha-section">
+                    <h2>Tu Equipo 3v3 (<span id="count-equipo-torneo">0</span>/3) 🛡️</h2>
+                    <p class="desc-intercambio">Elige 3 Pokémon para tu equipo del Torneo.</p>
+                    <input type="text" id="input-buscar-torneo" class="input-busqueda-luchador" placeholder="🔍 Buscar por nombre..." oninput="renderizarSeleccionTorneo()">
+                    <div id="grid-seleccion-torneo" class="grid-inventario" style="max-height: 380px; width: 100%;"></div>
+                </section>
+            </div>
+
+            <section class="pokedex-container-full">
+                <h2>🏆 Torneo de Líderes de Gimnasio (3v3)</h2>
+                <p class="desc-pokedex">Consigue las 8 Insignias derrotando a entrenadores legendarios con tu equipo de 3.</p>
+
+                <div class="torre-container">
+                    <div class="torre-info-card">
+                        <h3 id="titulo-rival-torneo">Rival 1: Brock (Líder Roca)</h3>
+                        <p id="desc-rival-torneo">Recompensa: +1.000 💰 e Insignia Roca 🪨</p>
+                        <button id="btn-desafiar-torneo" class="btn-primary" onclick="iniciarCombateTorneo()">⚔️ Desafiar Líder</button>
+                    </div>
+
+                    <div id="arena-torneo" class="battle-arena hidden" style="margin-top: 20px;">
+                        <div class="fighter-box" id="box-lider-torneo">
+                            <h3 id="nombre-lider-torneo">Líder</h3>
+                            <div id="display-lider-torneo" class="fighter-display"><p>-</p></div>
+                            <div class="hp-bar-bg"><div id="hp-lider-torneo" class="hp-bar-fill" style="width: 100%;"></div></div>
+                            <span id="text-hp-lider-torneo">0 / 0 HP</span>
+                        </div>
+                        <div class="vs-badge">VS</div>
+                        <div class="fighter-box" id="box-jugador-torneo">
+                            <h3 id="nombre-jugador-torneo">Tu Activo</h3>
+                            <div id="display-jugador-torneo" class="fighter-display"><p>Selecciona tu equipo</p></div>
+                            <div class="hp-bar-bg"><div id="hp-jugador-torneo" class="hp-bar-fill" style="width: 100%;"></div></div>
+                            <span id="text-hp-jugador-torneo">0 / 0 HP</span>
+                        </div>
+                    </div>
+
+                    <div id="controles-torneo" class="battle-controls hidden" style="margin-top: 15px;">
+                        <button id="btn-atacar-torneo" class="btn-primary" onclick="ejecutarAtaqueTorneo()">⚡ Atacar al Rival</button>
+                    </div>
+
+                    <div id="resumen-torneo" class="resumen-combate-box" style="margin-top: 15px;">
+                        <span id="texto-resumen-torneo">🏆 Selecciona 3 Pokémon a la izquierda para armar tu equipo.</span>
+                    </div>
+
+                    <h3 style="margin-top: 25px; font-size: 1rem; color: #facc15;">🏅 Tu Medallero de Insignias:</h3>
+                    <div id="grid-insignias-display" class="grid-insignias"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 4. VISTA MISIONES -->
+        <main id="vista-misiones" class="vista-seccion vista-unica hidden">
+            <section class="pokedex-container-full">
+                <h2>🎯 Misiones Diarias y Logros</h2>
+                <div class="casino-grid" style="grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
+                    <div class="casino-card" style="text-align: left;">
+                        <h3>📅 Misiones Diarias</h3>
+                        <div id="lista-misiones-diarias" class="lista-misiones-box"></div>
+                    </div>
+                    <div class="casino-card" style="text-align: left;">
+                        <h3>🏆 Logros de Carrera</h3>
+                        <div id="lista-logros" class="lista-misiones-box"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 5. VISTA ARENA COMBATE 1v1 -->
+        <main id="vista-batalla" class="vista-seccion hidden">
+            <div class="sidebar-container">
+                <section class="gacha-section">
+                    <h2>Tus Luchadores ⚔️</h2>
+                    <input type="text" id="input-buscar-luchador" class="input-busqueda-luchador" placeholder="🔍 Buscar por nombre..." oninput="renderizarSeleccionBatalla()">
+                    <div id="grid-seleccion-batalla" class="grid-inventario" style="max-height: 420px; width: 100%;"></div>
+                </section>
+            </div>
+
+            <section class="pokedex-container-full">
+                <h2>Arena Salvaje 1v1 ⚔️</h2>
+                <span class="badge-permadeath">⚠️ PERMADEATH: Si tu Pokémon muere lo PERDERÁS para siempre</span>
+                <div id="arena-1v1-box" class="battle-arena">
+                    <div class="fighter-box" id="box-rival">
+                        <h3>Rival Salvaje</h3>
+                        <div id="display-rival" class="fighter-display"><p>Esperando combate...</p></div>
+                        <span id="badge-tipo-rival" class="badge-tipo hidden">-</span>
+                        <div class="hp-bar-bg"><div id="hp-rival" class="hp-bar-fill" style="width: 100%;"></div></div>
+                        <span id="text-hp-rival">0 / 0 HP</span>
+                    </div>
+
+                    <div class="vs-badge">VS</div>
+
+                    <div class="fighter-box" id="box-jugador">
+                        <h3>Tu Pokémon</h3>
+                        <div id="display-jugador" class="fighter-display"><p>Elige un Pokémon a la izquierda</p></div>
+                        <span id="badge-tipo-jugador" class="badge-tipo hidden">-</span>
+                        <div class="hp-bar-bg"><div id="hp-jugador" class="hp-bar-fill" style="width: 100%;"></div></div>
+                        <span id="text-hp-jugador">0 / 0 HP</span>
+                    </div>
+                </div>
+
+                <div class="battle-controls">
+                    <button id="btn-atacar" class="btn-primary" onclick="ejecutarAtaque()" disabled>⚡ Atacar</button>
+<button class="btn-secondary" onclick="usarPocion('arena')">🧪 Usar poción</button>
+                    <button id="btn-iniciar-batalla" class="btn-secondary" onclick="buscarRival()" disabled>🔍 Buscar Rival</button>
+                </div>
+
+                <div id="resumen-ganancia-combate" class="resumen-combate-box">
+                    <span id="texto-resumen-combate">💰 ¡Vence al rival para conseguir Pokedólares!</span>
+                </div>
+            </section>
+        </main>
+
+        <!-- 6. VISTA TORRE -->
+        <main id="vista-torre" class="vista-seccion hidden">
+            <div class="sidebar-container">
+                <section class="gacha-section">
+                    <h2>Luchador Torre 🏰</h2>
+                    <input type="text" id="input-buscar-luchador-torre" class="input-busqueda-luchador" placeholder="🔍 Buscar por nombre..." oninput="renderizarSeleccionTorre()">
+                    <div id="grid-seleccion-torre" class="grid-inventario" style="max-height: 420px; width: 100%;"></div>
+                </section>
+            </div>
+
+            <section class="pokedex-container-full">
+                <h2>🏰 Torre de Batalla</h2>
+                <span class="badge-permadeath">⚠️ PERMADEATH: Si tu Pokémon muere lo PERDERÁS para siempre</span>
+                <div class="torre-container">
+                    <div class="torre-info-card">
+                        <h3>Piso Actual: <span id="piso-actual-num">1</span> / 15</h3>
+                        <button id="btn-enfrentar-piso" class="btn-primary" onclick="iniciarPisoTorre()">⚔️ Desafiar Piso</button>
+                    </div>
+
+                    <div id="arena-torre" class="battle-arena hidden" style="margin-top: 20px;">
+                        <div class="fighter-box" id="box-lider-torre">
+                            <h3 id="nombre-lider-torre">Líder</h3>
+                            <div id="display-lider-torre" class="fighter-display"><p>-</p></div>
+                            <div class="hp-bar-bg"><div id="hp-lider-torre" class="hp-bar-fill" style="width: 100%;"></div></div>
+                            <span id="text-hp-lider-torre">0 / 0 HP</span>
+                        </div>
+                        <div class="vs-badge">VS</div>
+                        <div class="fighter-box" id="box-jugador-torre">
+                            <h3>Tu Pokémon</h3>
+                            <div id="display-jugador-torre" class="fighter-display"><p>Selecciona a la izquierda</p></div>
+                            <div class="hp-bar-bg"><div id="hp-jugador-torre" class="hp-bar-fill" style="width: 100%;"></div></div>
+                            <span id="text-hp-jugador-torre">0 / 0 HP</span>
+                        </div>
+                    </div>
+                    <div id="controles-torre" class="battle-controls hidden" style="margin-top: 15px;">
+                        <button id="btn-atacar-torre" class="btn-primary" onclick="ejecutarAtaqueTorre()">⚡ Atacar al Líder</button>
+<button class="btn-secondary" onclick="usarPocion('torre')">🧪 Usar poción</button>
+                    </div>
+                    <div id="resumen-torre" class="resumen-combate-box" style="margin-top: 15px;">
+                        <span id="texto-resumen-torre">🏰 ¡Selecciona un Pokémon para empezar!</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 7. VISTA CASINO EXPANDIDO -->
+        <main id="vista-minijuego" class="vista-seccion vista-unica hidden">
+            <section class="pokedex-container-full" style="text-align: center;">
+                <h2>🎰 Casino Pokémon (4 Minijuegos)</h2>
+                <div class="casino-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <!-- 1. RULETA -->
+                    <div class="casino-card">
+                        <h3>☸️ Ruleta de la Suerte</h3>
+                        <div id="ruleta-display" class="ruleta-screen">🎁 ¿Pruebas tu suerte?</div>
+                        <button class="btn-primary" style="margin-top: 15px;" onclick="girarRuleta()">Girar Ruleta (200 💰)</button>
+                    </div>
+
+                    <!-- 2. TRAGAPERRAS -->
+                    <div class="casino-card">
+                        <h3>🎰 Máquina Tragaperras</h3>
+                        <div class="slot-machine-box">
+                            <div id="reel-1" class="slot-reel">⚡</div>
+                            <div id="reel-2" class="slot-reel">🔴</div>
+                            <div id="reel-3" class="slot-reel">💎</div>
+                        </div>
+                        <div id="texto-resultado-slots" class="resumen-slots-text">¡Saca 3 iguales!</div>
+                        <button id="btn-palanca-slots" class="btn-primary btn-x10" style="margin-top: 15px;" onclick="jugarTragaperras()">Tirar Palanca (100 💰)</button>
+                    </div>
+
+                    <!-- 3. HIGHER OR LOWER -->
+                    <div class="casino-card">
+                        <h3>🃏 Nivel Mayor o Menor</h3>
+                        <div id="card-highlow-display" class="ruleta-screen">Nv. Actual: <strong id="val-hl-actual">--</strong></div>
+                        <p style="font-size:0.75rem; color:#9ca3af; margin-top:5px;">Racha actual: <span id="racha-hl-num" style="color:#facc15;">0</span> (Apuesta: 150 💰)</p>
+                        <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
+                            <button class="btn-primary" onclick="jugarHighLow('MAYOR')">⬆️ MAYOR</button>
+                            <button class="btn-secondary" onclick="jugarHighLow('MENOR')">⬇️ MENOR</button>
+                        </div>
+                    </div>
+
+                    <!-- 4. DIANA VOLTORB -->
+                    <div class="casino-card">
+                        <h3>🎯 Diana Voltorb (Voltorb Flip)</h3>
+                        <p style="font-size:0.75rem; color:#9ca3af;">Abre casillas sin hacer explotar al Voltorb. (Costo: 200 💰)</p>
+                        <div id="grid-voltorb" class="grid-voltorb"></div>
+                        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+                            <button class="btn-primary" style="font-size:0.75rem; padding:6px 10px;" onclick="iniciarTableroVoltorb()">Nuevo Tablero</button>
+                            <button id="btn-retirar-voltorb" class="btn-secondary" style="font-size:0.75rem; padding:6px 10px;" onclick="retirarseVoltorb()" disabled>Retirar 💰</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 8. VISTA AMIGOS & PVP DIRECTO -->
+        <main id="vista-amigos" class="vista-seccion hidden">
+            <div class="sidebar-container">
+                <section class="gacha-section">
+                    <h2>Conectar Amigo Online 🌐</h2>
+                    <div class="input-amigo-box">
+                        <input type="text" id="input-nuevo-amigo" placeholder="Ej: 84920" maxlength="5">
+                        <button class="btn-primary" onclick="conectarAmigoOnline()">Conectar</button>
+                    </div>
+                    <div id="estado-conexion-amigo" class="log-batalla" style="font-size: 0.8rem; text-align: center; color: #9ca3af; padding: 15px; margin-top: 15px;">🔴 Sin amigo conectado.</div>
+                </section>
+            </div>
+
+            <section class="pokedex-container-full">
+                <h2>Centro PvP Directo e Intercambios 🔁⚔️</h2>
+                <div id="zona-intercambio-amigo" class="hidden">
+                    <h3 style="margin-bottom: 10px; color: #38bdf8;">Conectado con: <span id="nombre-amigo-intercambio">-</span></h3>
+
+                    <div style="background: #1e293b; border: 2px solid #facc15; border-radius: 12px; padding: 15px; margin-bottom: 20px; text-align: center;">
+                        <h4 style="color: #facc15; margin-bottom: 5px;">⚔️ Combate PvP en Tiempo Real</h4>
+                        <p style="font-size: 0.8rem; color: #9ca3af; margin-bottom: 12px;">Envía una solicitud para luchar con tu Pokémon activo actual contra tu amigo.</p>
+                        <button class="btn-primary" onclick="enviarDesafioPvp()">Enviarle Desafío PvP ⚔️</button>
+                    </div>
+
+                    <div id="arena-pvp-directa" class="battle-arena hidden" style="margin-bottom: 20px;">
+                        <div class="fighter-box">
+                            <h3 id="nombre-rival-pvp">Rival</h3>
+                            <div id="display-rival-pvp" class="fighter-display"><p>-</p></div>
+                            <div class="hp-bar-bg"><div id="hp-rival-pvp" class="hp-bar-fill" style="width: 100%;"></div></div>
+                            <span id="text-hp-rival-pvp">0 / 0 HP</span>
+                        </div>
+                        <div class="vs-badge">VS</div>
+                        <div class="fighter-box">
+                            <h3 id="nombre-jugador-pvp">Tú</h3>
+                            <div id="display-jugador-pvp" class="fighter-display"><p>-</p></div>
+                            <div class="hp-bar-bg"><div id="hp-jugador-pvp" class="hp-bar-fill" style="width: 100%;"></div></div>
+                            <span id="text-hp-jugador-pvp">0 / 0 HP</span>
+                        </div>
+                    </div>
+
+                    <div id="controles-pvp" class="battle-controls hidden" style="margin-bottom: 20px;">
+                        <button id="btn-atacar-pvp" class="btn-primary" onclick="ejecutarAtaquePvp()">⚡ Atacar al Amigo</button>
+                    </div>
+
+                    <h3>Regalar Pokémon:</h3>
+                    <div id="grid-inventario-intercambio" class="grid-inventario" style="margin-top: 10px;"></div>
+                </div>
+
+                <div id="msg-sin-amigo-seleccionado" class="log-batalla" style="text-align: center; padding: 40px; color: #6b7280;">👈 Introduce el ID de tu amigo para activar el PvP e Intercambios.</div>
+            </section>
+        </main>
+
+        <!-- 9. VISTA GTS -->
+        <main id="vista-gts" class="vista-seccion hidden">
+            <div class="sidebar-container">
+                <section class="gacha-section">
+                    <h2>Depositar GTS 🌐</h2>
+                    <input type="text" id="input-buscar-gts" class="input-busqueda-luchador" placeholder="🔍 Buscar..." oninput="renderizarColeccionGTS()">
+                    <div id="grid-gts-coleccion" class="grid-inventario" style="max-height: 420px; width: 100%;"></div>
+                </section>
+            </div>
+
+            <section class="pokedex-container-full">
+                <h2>🌐 Tablón GTS Global</h2>
+                <div id="grid-gts-tablon" class="grid-inventario"><p style="grid-column: 1/-1; text-align: center; color: #6b7280; padding: 40px;">No hay Pokémon en el GTS.</p></div>
+            </section>
+        </main>
+
+        <!-- 10. VISTA POKÉDEX -->
+        <main id="vista-pokedex" class="vista-seccion vista-unica hidden">
+            <section class="pokedex-container-full">
+                <h2>Pokédex Nacional & Generaciones</h2>
+                <div id="contenedor-maestria-gens" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px;"></div>
+                <div id="grid-pokedex" class="grid-pokedex"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALES -->
+    <div id="modal-codigo" class="modal-overlay hidden">
+        <div class="modal-content modal-codigo-content">
+            <h2>🎟️ Canjear Código</h2>
+            <input type="text" id="input-codigo" placeholder="Introduce código..." maxlength="20" autocomplete="off">
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="canjearCodigo()">Canjear</button>
+                <button class="btn-secondary" onclick="cerrarModalCodigo()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-x10" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>🎉 ¡Resultado x10!</h2>
+            <div id="grid-x10" class="grid-x10"></div>
+            <button class="btn-primary" onclick="cerrarModalX10()">¡Genial!</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

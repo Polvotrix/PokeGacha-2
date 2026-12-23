@@ -1,0 +1,281 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background-color: #0b0f19;
+    color: #f3f4f6;
+    padding: 10px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 1400px;
+    background: #111827;
+    border: 2px solid #1f2937;
+    border-radius: 16px;
+    box-shadow: 0 15px 25px -5px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1f2937;
+    padding: 15px 25px;
+    border-bottom: 2px solid #374151;
+}
+
+.logo { font-size: 1.4rem; font-weight: 800; color: #ef4444; }
+.header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.user-badge {
+    background: #111827;
+    color: #38bdf8;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid #374151;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.id-badge { color: #fbbf24; font-weight: 800; margin-left: 4px; }
+
+.btn-audio { background: #374151; color: #38bdf8; border: 1px solid #0284c7; padding: 6px 12px; font-size: 0.75rem; font-weight: 600; border-radius: 20px; cursor: pointer; transition: 0.2s; }
+.btn-audio.muted { color: #9ca3af; border-color: #4b5563; background: #1f2937; }
+
+.btn-codigo { background: linear-gradient(135deg, #a855f7, #7e22ce); color: white; border: none; padding: 6px 14px; font-size: 0.8rem; font-weight: 600; border-radius: 20px; cursor: pointer; transition: 0.2s; }
+.btn-codigo:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+.btn-tab { background: #374151; color: #9ca3af; border: none; padding: 6px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 20px; cursor: pointer; transition: 0.2s; }
+.btn-tab.active, .btn-tab:hover { background: #ef4444; color: white; }
+
+.btn-diario { background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 8px 14px; font-size: 0.8rem; font-weight: 600; border-radius: 20px; cursor: pointer; transition: 0.2s; }
+.btn-diario:disabled { background: #374151; color: #6b7280; cursor: not-allowed; }
+
+#monedas-display { font-size: 1.1rem; font-weight: 600; background: #111827; padding: 6px 14px; border-radius: 30px; border: 1px solid #374151; color: #fbbf24; }
+
+main.vista-seccion { display: grid; grid-template-columns: 340px 1fr; gap: 20px; padding: 20px; width: 100%; }
+main.vista-seccion.vista-unica { display: block !important; }
+main.vista-seccion.hidden { display: none !important; }
+
+.sidebar-container { display: flex; flex-direction: column; gap: 15px; }
+
+/* GACHA */
+.gacha-section { background: #1f2937; border-radius: 14px; padding: 15px; display: flex; flex-direction: column; align-items: center; border: 1px solid #374151; }
+.gacha-section h2 { font-size: 1.1rem; margin-bottom: 8px; color: #9ca3af; }
+.selector-maquinas { display: flex; gap: 4px; margin-bottom: 12px; width: 100%; flex-wrap: wrap; }
+
+.btn-maquina { flex: 1; min-width: 70px; background: #111827; color: #9ca3af; border: 1px solid #4b5563; padding: 6px 4px; font-size: 0.65rem; font-weight: 600; border-radius: 6px; cursor: pointer; text-align: center; }
+.btn-maquina.active { background: #3b82f6; color: white; border-color: #60a5fa; }
+.btn-maquina.btn-master.active { background: #a855f7; color: white; border-color: #c084fc; box-shadow: 0 0 8px rgba(168, 85, 247, 0.5); }
+
+.gacha-machine-container { width: 100%; display: flex; flex-direction: column; align-items: center; margin-bottom: 12px; }
+.glass-dome { width: 140px; height: 100px; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.15), rgba(255,255,255,0.02)); border: 3px solid #4b5563; border-bottom: none; border-radius: 70px 70px 10px 10px; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 10px; gap: 6px; }
+
+.pokeball-mini { width: 20px; height: 20px; background: linear-gradient(to bottom, #ef4444 50%, #ffffff 50%); border-radius: 50%; border: 2px solid #111; position: relative; }
+.pokeball-mini.super-ball { background: linear-gradient(to bottom, #3b82f6 50%, #ffffff 50%); }
+.pokeball-mini.ultra-ball { background: linear-gradient(to bottom, #1f2937 50%, #ffffff 50%); border-color: #fbbf24; }
+.pokeball-mini.master-ball { background: linear-gradient(to bottom, #a855f7 50%, #ffffff 50%); border-color: #ec4899; }
+.pokeball-mini::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 5px; height: 5px; background: #fff; border: 2px solid #111; border-radius: 50%; }
+
+.machine-base { width: 180px; height: 120px; background: #374151; border-radius: 12px; border: 3px solid #4b5563; display: flex; justify-content: center; align-items: center; padding: 6px; box-shadow: inset 0 8px 12px rgba(0,0,0,0.4); }
+.gacha-screen { width: 100%; height: 100%; background: #111827; border-radius: 8px; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; border: 1px solid #1f2937; }
+.placeholder-text { color: #6b7280; font-size: 0.8rem; font-weight: 600; }
+.gacha-buttons { display: flex; gap: 8px; width: 100%; }
+
+.btn-primary { flex: 1; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none; padding: 10px; font-size: 0.85rem; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.3); }
+.btn-x10 { background: linear-gradient(135deg, #8b5cf6, #7c3aed); box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.3); }
+.btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* INTERCAMBIO Y AMIGOS */
+.intercambio-section { background: #1f2937; border-radius: 14px; padding: 15px; border: 1px solid #374151; display: flex; flex-direction: column; align-items: center; }
+.intercambio-section h2 { font-size: 1rem; color: #9ca3af; margin-bottom: 4px; }
+.desc-intercambio { font-size: 0.7rem; color: #6b7280; text-align: center; margin-bottom: 10px; }
+.slots-intercambio { display: flex; gap: 8px; margin-bottom: 10px; }
+.slot-vacio { width: 48px; height: 48px; background: #111827; border: 2px dashed #4b5563; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 0.55rem; color: #6b7280; text-align: center; overflow: hidden; }
+.slot-vacio img { width: 38px; height: 38px; }
+
+.btn-secondary { width: 100%; background: #3b82f6; color: white; border: none; padding: 8px; font-size: 0.8rem; font-weight: 600; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+.btn-secondary:disabled { background: #374151; color: #6b7280; cursor: not-allowed; }
+
+.input-amigo-box { display: flex; gap: 6px; width: 100%; }
+.input-amigo-box input { flex: 1; background: #111827; border: 1px solid #4b5563; color: white; padding: 8px; border-radius: 6px; font-size: 0.8rem; outline: none; text-align: center; font-weight: 600; }
+.lista-amigos-container { display: flex; flex-direction: column; gap: 8px; width: 100%; max-height: 300px; overflow-y: auto; margin-top: 8px; }
+.card-amigo { background: #111827; border: 1px solid #374151; padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+.card-amigo span { font-size: 0.8rem; font-weight: 600; color: #38bdf8; }
+
+.input-busqueda-luchador { width: 100%; background: #111827; border: 1px solid #4b5563; color: white; padding: 8px 12px; border-radius: 8px; font-size: 0.78rem; margin-bottom: 10px; outline: none; }
+
+/* INVENTARIO Y CONTENEDORES */
+.inventario-section, .pokedex-container-full { background: #1f2937; border-radius: 14px; padding: 20px; border: 1px solid #374151; display: flex; flex-direction: column; width: 100%; }
+.pokedex-container-full h2 { font-size: 1.3rem; color: #f3f4f6; margin-bottom: 5px; }
+.desc-pokedex { font-size: 0.8rem; color: #9ca3af; margin-bottom: 20px; }
+
+.inventario-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.inventario-header h2 { font-size: 1.2rem; color: #f3f4f6; }
+.inventario-actions { display: flex; align-items: center; gap: 12px; }
+
+.btn-action-top { background: #d97706; color: white; border: none; padding: 6px 12px; font-size: 0.75rem; font-weight: 600; border-radius: 20px; cursor: pointer; }
+.badge-count { background: #374151; color: #9ca3af; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+
+.filtros-container { display: flex; gap: 10px; margin-bottom: 15px; }
+.filtros-container select { background: #111827; color: #f3f4f6; border: 1px solid #374151; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; outline: none; }
+
+.grid-inventario, .grid-pokedex { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; max-height: 520px; overflow-y: auto; padding-right: 5px; }
+
+/* ARENA Y 4 MOVIMIENTOS DE COMBATE */
+.battle-arena { display: flex; justify-content: space-around; align-items: center; background: #111827; border: 2px solid #374151; border-radius: 12px; padding: 25px; margin-bottom: 15px; position: relative; }
+.fighter-box { flex: 1; max-width: 220px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
+.fighter-box h3 { font-size: 1rem; color: #9ca3af; margin-bottom: 6px; }
+
+.fighter-display { width: 120px; height: 120px; background: #1f2937; border-radius: 12px; border: 2px dashed #4b5563; display: flex; justify-content: center; align-items: center; font-size: 0.8rem; color: #6b7280; margin-bottom: 8px; overflow: hidden; position: relative; }
+.fighter-display img { width: 95px; height: 95px; transition: transform 0.1s; }
+.vs-badge { font-size: 2rem; font-weight: 800; color: #ef4444; padding: 0 20px; }
+
+.badges-row { display: flex; gap: 4px; margin-bottom: 8px; }
+.badge-tipo { padding: 3px 8px; border-radius: 12px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: white; }
+.badge-estado { padding: 3px 8px; border-radius: 12px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: white; background: #d97706; }
+.badge-tipo.hidden, .badge-estado.hidden { display: none; }
+
+.tipo-fire { background: #ef4444; } .tipo-water { background: #3b82f6; } .tipo-grass { background: #10b981; } .tipo-electric { background: #f59e0b; }
+.tipo-ice { background: #06b6d4; } .tipo-fighting { background: #b91c1c; } .tipo-poison { background: #a855f7; } .tipo-ground { background: #d97706; }
+.tipo-flying { background: #818cf8; } .tipo-psychic { background: #ec4899; } .tipo-bug { background: #84cc16; } .tipo-rock { background: #78350f; }
+.tipo-ghost { background: #6b21a8; } .tipo-dragon { background: #4f46e5; } .tipo-steel { background: #64748b; } .tipo-fairy { background: #f472b6; } .tipo-normal { background: #6b7280; }
+
+.hp-bar-bg { width: 100%; height: 12px; background: #374151; border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+.hp-bar-fill { height: 100%; background: #10b981; transition: width 0.3s ease; }
+
+.battle-controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.btn-movimiento { background: #1f2937; border: 2px solid #3b82f6; color: white; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: 0.2s; }
+.btn-movimiento:hover:not(:disabled) { background: #3b82f6; transform: translateY(-2px); }
+.btn-movimiento:disabled { border-color: #374151; color: #6b7280; cursor: not-allowed; }
+
+.resumen-combate-box { background: #111827; border: 2px solid #374151; border-radius: 10px; padding: 18px; text-align: center; font-size: 1.05rem; font-weight: 700; color: #fbbf24; }
+.resumen-combate-box.ganado { border-color: #10b981; color: #10b981; background: linear-gradient(135deg, #111827, #064e3b33); }
+.resumen-combate-box.perdido { border-color: #ef4444; color: #ef4444; background: linear-gradient(135deg, #111827, #7f1d1d33); }
+
+/* CASINO & CARRERAS */
+.casino-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; width: 100%; margin-top: 10px; }
+.casino-card { background: #111827; border: 2px solid #374151; border-radius: 14px; padding: 25px; display: flex; flex-direction: column; align-items: center; }
+.casino-card h3 { font-size: 1.2rem; color: #fbbf24; margin-bottom: 5px; }
+
+.ruleta-screen { font-size: 1.5rem; font-weight: 800; color: #38bdf8; background: #1f2937; border: 3px solid #3b82f6; border-radius: 12px; padding: 20px; width: 100%; text-align: center; }
+
+.slot-machine-box { display: flex; gap: 12px; background: #1f2937; border: 3px solid #f59e0b; border-radius: 12px; padding: 20px; margin-bottom: 10px; }
+.slot-reel { font-size: 3rem; background: #111827; width: 75px; height: 90px; border-radius: 8px; border: 2px solid #374151; display: flex; justify-content: center; align-items: center; }
+.resumen-slots-text { font-size: 0.9rem; font-weight: 700; color: #fbbf24; min-height: 24px; }
+.badge-bonus { background: #ef4444; color: white; padding: 4px 12px; border-radius: 12px; font-weight: 800; font-size: 0.8rem; margin-bottom: 8px; }
+.badge-bonus.hidden { display: none; }
+
+/* CARRERA POKÉMON */
+.pista-carrera { width: 100%; background: #1f2937; border: 2px solid #374151; border-radius: 12px; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+.carril-corredor { display: flex; align-items: center; background: #111827; border-radius: 8px; padding: 8px; position: relative; height: 45px; overflow: hidden; }
+.nombre-corredor { font-size: 0.75rem; font-weight: 700; color: #9ca3af; width: 70px; z-index: 2; }
+.icono-corredor { position: absolute; left: 80px; font-size: 1.6rem; transition: left 0.1s linear; z-index: 2; }
+
+/* MISIONES */
+.grid-misiones { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.card-mision { background: #111827; border: 2px solid #374151; border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+.info-mision h4 { color: #38bdf8; font-size: 1rem; margin-bottom: 4px; }
+.info-mision p { color: #9ca3af; font-size: 0.8rem; }
+
+/* CARTAS */
+.card-pokemon { background: #111827; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; border: 2px solid #374151; position: relative; transition: transform 0.2s; }
+.card-pokemon:hover { transform: translateY(-2px); }
+.card-pokemon.Comun { border-color: #6b7280; }
+.card-pokemon.Raro { border-color: #3b82f6; }
+.card-pokemon.Epico { border-color: #a855f7; }
+.card-pokemon.Legendario { border-color: #fbbf24; }
+
+.card-pokemon.is-shiny { border-color: #38bdf8 !important; background: radial-gradient(circle at 50% 0%, #1e293b, #0f172a); }
+.card-pokemon.is-alfa { border-color: #f59e0b !important; box-shadow: 0 0 12px rgba(245, 158, 11, 0.6) !important; }
+.badge-shiny { position: absolute; top: 6px; right: 6px; background: #38bdf8; color: #0f172a; font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 10px; }
+.badge-alfa { position: absolute; top: 6px; left: 6px; background: #f59e0b; color: #111; font-size: 0.6rem; font-weight: 800; padding: 2px 6px; border-radius: 10px; }
+
+.card-pokemon.bloqueado { border-color: #1f2937; background: #0d1117; opacity: 0.6; }
+.card-pokemon img { width: 65px; height: 65px; }
+.card-pokemon.bloqueado img { filter: brightness(0) invert(0.2); }
+.card-pokemon strong { font-size: 0.85rem; margin-top: 3px; text-transform: capitalize; }
+.card-pokemon small { font-size: 0.68rem; color: #9ca3af; margin-bottom: 6px; }
+
+.btn-card { font-size: 0.68rem; padding: 4px 6px; margin-top: 2px; width: 100%; border-radius: 5px; border: none; font-weight: 600; cursor: pointer; }
+.btn-subir { background: #10b981; color: white; }
+.btn-vender { background: #d97706; color: white; }
+.btn-seleccionar { background: #8b5cf6; color: white; }
+.btn-seleccionar.seleccionado { background: #ef4444; }
+
+/* MODALES */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+.modal-overlay.hidden { display: none; }
+.modal-content { background: #1f2937; padding: 25px; border-radius: 16px; border: 2px solid #374151; width: 90%; max-width: 800px; text-align: center; display: flex; flex-direction: column; gap: 20px; }
+.modal-codigo-content { max-width: 420px; }
+.modal-actions { display: flex; gap: 10px; }
+.grid-x10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-height: 400px; overflow-y: auto; }
+
+/* ANIMACIONES GACHA */
+@keyframes wobble { 0% { transform: rotate(0deg); } 20% { transform: rotate(-15deg); } 40% { transform: rotate(15deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(10deg); } 100% { transform: rotate(0deg); } }
+@keyframes flash { 0% { transform: scale(0.2); opacity: 0; } 50% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.anim-shake { animation: wobble 0.6s ease-in-out infinite; }
+.anim-reveal { animation: flash 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+.pokeball-grande { width: 55px; height: 55px; background: linear-gradient(to bottom, #ef4444 50%, #ffffff 50%); border-radius: 50%; border: 3px solid #111; position: relative; }
+.pokeball-grande.super { background: linear-gradient(to bottom, #3b82f6 50%, #ffffff 50%); }
+.pokeball-grande.ultra { background: linear-gradient(to bottom, #1f2937 50%, #ffffff 50%); border-color: #fbbf24; }
+.pokeball-grande.master { background: linear-gradient(to bottom, #a855f7 50%, #ffffff 50%); border-color: #ec4899; }
+.pokeball-grande::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 15px; height: 15px; background: #fff; border: 3px solid #111; border-radius: 50%; }
+.toast { background: #1f2937; color: #f3f4f6; border: 2px solid #fbbf24; border-radius: 10px; padding: 12px 16px; max-width: 320px; font-size: 0.85rem; font-weight: 600; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+
+@media (max-width: 850px) {
+    body { padding: 0; align-items: flex-start; }
+    header { flex-direction: column; gap: 10px; padding: 12px; }
+    .header-right { justify-content: center; }
+    main.vista-seccion { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+    .casino-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    .casino-card { padding: 15px; }
+    .battle-arena { padding: 10px; }
+    .vs-badge { font-size: 1.2rem; padding: 0 6px; }
+    .fighter-display { width: 100px; height: 100px; }
+    .grid-x10 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; } }
+
+/* ACABADO VISUAL */
+body { background: radial-gradient(ellipse at top, #25305c, #0b0f19 60%) fixed; }
+.app-container { background: #121a30; border-color: #2c3761; border-radius: 24px; }
+header { flex-wrap: wrap; row-gap: 14px; background: linear-gradient(#e5484d 0 6px, #1a2442 6px); border-bottom: 4px solid #0b0f19; }
+.logo { color: #fff; text-shadow: 3px 3px 0 #e5484d; }
+.tabs { width: 100%; display: flex; gap: 6px; overflow-x: auto; padding: 5px; background: #0f1630; border-radius: 14px; }
+.tabs .btn-tab { flex: 1 0 auto; background: transparent; border-radius: 10px; padding: 9px 12px; color: #b8c1e0; }
+.tabs .btn-tab.active { background: #e5484d; color: #fff; box-shadow: 0 3px 0 #9f2a30; }
+.tabs .btn-tab:hover:not(.active) { background: #232e54; }
+.gacha-section, .intercambio-section, .inventario-section, .pokedex-container-full { background: #19223f; border-color: #2c3761; border-radius: 18px; }
+.gacha-section h2, .intercambio-section h2 { color: #fff; }
+.btn-primary, .btn-secondary { border-radius: 10px; box-shadow: 0 3px 0 rgba(0,0,0,.45); }
+.btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.glass-dome { width: 170px; border-color: #8ea0d8; }
+.machine-base { width: 210px; height: 130px; background: linear-gradient(#e5484d, #a92d36); border-color: #7d2028; border-radius: 14px 14px 26px 26px; }
+.garantia { font-size: .75rem; color: #fbbf24; margin-bottom: 8px; }
+.filtros-container { flex-wrap: wrap; }
+.filtros-container input { flex: 1; min-width: 160px; background: #0f1630; color: #fff; border: 1px solid #2c3761; border-radius: 8px; padding: 7px 12px; }
+.grid-inventario { align-items: start; }
+.card-pokemon { --tono: #6b7280; background: linear-gradient(color-mix(in srgb, var(--tono) 30%, #111a33), #111a33 65%); border-radius: 14px; }
+.card-pokemon.Raro { --tono: #3b82f6; } .card-pokemon.Epico { --tono: #a855f7; } .card-pokemon.Legendario { --tono: #fbbf24; }
+.card-pokemon img { width: 80px; height: 80px; image-rendering: pixelated; }
+.btn-fav { position: absolute; top: 24px; right: 6px; background: none; border: none; color: #fbbf24; font-size: 1.2rem; cursor: pointer; }
+.mas { width: 100%; text-align: center; }
+.mas summary { cursor: pointer; font-size: .72rem; color: #b8c1e0; padding: 5px; }
+.btn-evo { background: #fbbf24; color: #1a1300; }
+.btn-audio { text-decoration: none; cursor: pointer; }
