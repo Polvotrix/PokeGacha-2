@@ -202,6 +202,7 @@
                 <button class="btn-codigo" onclick="abrirModalCodigo()">🎟️ Código</button>
                 <button class="btn-audio" onclick="exportarPartida()">💾 Guardar copia</button>
 <label class="btn-audio">📂 Cargar copia<input type="file" accept=".json" hidden onchange="importarPartida(this)"></label>
+<button class="btn-audio" onclick="cerrarSesion()">Cerrar sesión</button>
 <button id="btn-diario" class="btn-diario" onclick="reclamarDiario()">🎁 Diario</button>
                 <div id="monedas-display">💰 <span id="cant-monedas">500</span> Pokedólares</div>
             </div>
@@ -591,7 +592,10 @@
                         <input type="text" id="input-nuevo-amigo" placeholder="Ej: 84920" maxlength="5">
                         <button class="btn-primary" onclick="conectarAmigoOnline()">Conectar</button>
                     </div>
-                    <div id="estado-conexion-amigo" class="log-batalla" style="font-size: 0.8rem; text-align: center; color: #9ca3af; padding: 15px; margin-top: 15px;">🔴 Sin amigo conectado.</div>
+                    <h3>Tus amigos</h3>
+<div class="input-amigo-box"><input id="input-amigo-nombre" placeholder="Nombre de usuario" maxlength="16"><button class="btn-primary" onclick="agregarAmigo()">Añadir</button></div>
+<div id="lista-amigos" class="lista-amigos-container"></div>
+<div id="estado-conexion-amigo" class="log-batalla" style="font-size: 0.8rem; text-align: center; color: #9ca3af; padding: 15px; margin-top: 15px;">🔴 Sin amigo conectado.</div>
                 </section>
             </div>
 
@@ -680,6 +684,21 @@
         </div>
     </div>
 
-    <script src="game.js"></script>
+    <div id="login" class="modal-overlay hidden">
+<div class="modal-content modal-codigo-content">
+<h2>Entra a tu cuenta</h2>
+<input id="login-usuario" placeholder="Usuario (3 a 16 letras o números)" maxlength="16" autocomplete="username">
+<input id="login-clave" type="password" placeholder="Contraseña (mínimo 6)" autocomplete="current-password">
+<p id="login-error" role="alert"></p>
+<div class="modal-actions">
+<button class="btn-primary" onclick="entrar(false)">Iniciar sesión</button>
+<button class="btn-secondary" onclick="entrar(true)">Crear cuenta</button>
+</div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="game.js"></script>
+<script src="cuenta.js"></script>
 </body>
 </html>

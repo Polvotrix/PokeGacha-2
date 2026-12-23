@@ -279,3 +279,6 @@ header { flex-wrap: wrap; row-gap: 14px; background: linear-gradient(#e5484d 0 6
 .mas summary { cursor: pointer; font-size: .72rem; color: #b8c1e0; padding: 5px; }
 .btn-evo { background: #fbbf24; color: #1a1300; }
 .btn-audio { text-decoration: none; cursor: pointer; }
+
+.modal-content input { background: #0f1630; color: #fff; border: 1px solid #2c3761; border-radius: 8px; padding: 10px; }
+#login-error { color: #fca5a5; font-size: .85rem; min-height: 1.2em; }
