@@ -12,7 +12,15 @@ const CAPTURA = [80, 75, 68, 60, 52, 45, 38, 28, 20, 12];
 const BOLAS = { pokeball: ['Poké Ball', 50, 1, ''], superball: ['Super Ball', 120, 1.5, 'super'], ultraball: ['Ultra Ball', 300, 2.2, 'ultra'] };
 const spriteDe = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
 
-let zonaActual = 0, salvaje = null, lanzando = false;
+// De noche (20:00 a 7:00) cambian tres Pokémon de cada zona
+const NOCHE = ['163,hoothoot,normal 92,gastly,ghost 198,murkrow,dark', '353,shuppet,ghost 302,sableye,dark 200,misdreavus,ghost', '170,chinchou,water 320,wailmer,water 370,luvdisc,water', '228,houndour,dark 255,torchic,fire 390,chimchar,fire', '359,absol,dark 355,duskull,ghost 442,spiritomb,ghost']
+    .map(l => l.split(' ').map(t => { const [id, nombre, tipo] = t.split(','); return { id: Number(id), nombre, tipo }; }));
+const JEFES = [[128, 'tauros', 'normal'], [248, 'tyranitar', 'rock'], [130, 'gyarados', 'water'], [244, 'entei', 'fire'], [249, 'lugia', 'psychic']];
+const BAYAS = { bayaCalma: ['🍓 Baya Calma', 60, 'calma', 'No huirá'], bayaDulce: ['🍯 Baya Dulce', 90, 'dulce', 'Captura x1,5'] };
+const esNoche = () => new Date().getHours() >= 20 || new Date().getHours() < 7;
+const fauna = () => ZONAS[zonaActual].pokes.map((p, i) => esNoche() && [1, 4, 7].includes(i) ? NOCHE[zonaActual][[1, 4, 7].indexOf(i)] : p);
+const capturadosEn = z => (stats.zonas || {})[z] || [];
+let zonaActual = 0, salvaje = null, lanzando = false, turnoPesca = 0, pesca = null, rival = null;
 const porId = id => document.getElementById(id);
 
 document.querySelector('nav.tabs').insertAdjacentHTML('afterbegin', '<button class="btn-tab" onclick="cambiarPestana(\'captura\')">🌿 Captura Salvaje</button>');
@@ -39,7 +47,7 @@ function botonDe(texto, accion, desactivado) {
 }
 
 function pintarTienda() {
-    porId('tienda-bolas').replaceChildren(...Object.entries(BOLAS).map(([clave, [nombre, precio]]) => {
+    porId('tienda-bolas').replaceChildren(...Object.entries({ ...BOLAS, ...BAYAS }).map(([clave, [nombre, precio]]) => {
         const caja = nodo('div', '', 'oferta-bola');
         caja.append(nodo('strong', nombre), nodo('small', `Tienes ${bolsaObjetos[clave] || 0}`));
         [1, 10].forEach(n => caja.append(botonDe(`x${n} · ${precio * n} 💰`, () => {
@@ -56,26 +64,38 @@ function pintarCaptura() {
     const capturas = stats.capturas || 0;
     porId('zonas').replaceChildren(...ZONAS.map((z, i) => {
         const cerrada = capturas < z.req;
-        const b = botonDe(cerrada ? `🔒 ${z.nombre} (${capturas}/${z.req})` : z.nombre, () => { zonaActual = i; salvaje = null; porId('mensaje-captura').textContent = ''; pintarCaptura(); }, cerrada || lanzando);
+        const b = botonDe(cerrada ? `🔒 ${z.nombre} (${capturas}/${z.req})` : z.nombre, () => { zonaActual = i; salvaje = null; rival = null; cancelarPesca(); porId('mensaje-captura').textContent = ''; pintarCaptura(); }, cerrada || lanzando);
         b.className = i === zonaActual ? 'activa' : '';
         return b;
     }));
     porId('campo').className = `zona-${zonaActual}`;
 
     const caja = porId('encuentro');
-    if (!salvaje) {
-        caja.replaceChildren(botonDe('🔍 Buscar en la hierba', buscarSalvaje));
-    } else {
+    if (salvaje) {
         const img = document.createElement('img');
         img.src = spriteDe(salvaje.id);
         img.alt = salvaje.nombre;
-        caja.replaceChildren(img, nodo('strong', `${salvaje.shiny ? '✨ ' : ''}${salvaje.nombre} · Nv. ${salvaje.nivel}`), botonDe('🏃 Huir', () => { salvaje = null; porId('mensaje-captura').textContent = 'Has huido.'; pintarCaptura(); }, lanzando));
+        img.className = salvaje.gigante || salvaje.jefe ? 'gigante' : '';
+        const etiqueta = `${salvaje.jefe ? '👑 Jefe ' : salvaje.gigante ? 'Gigante ' : ''}${salvaje.shiny ? '✨ ' : ''}${salvaje.nombre} · Nv. ${salvaje.nivel}`;
+        const bayas = Object.entries(BAYAS).map(([clave, [nombre, , efecto, ayuda]]) =>
+            botonDe(salvaje[efecto] ? `${nombre} ✔` : `${nombre} x${bolsaObjetos[clave] || 0} (${ayuda})`, () => usarBaya(clave), lanzando || salvaje[efecto] || !bolsaObjetos[clave]));
+        caja.replaceChildren(img, nodo('strong', etiqueta), ...bayas, botonDe('🏃 Huir', () => { salvaje = null; porId('mensaje-captura').textContent = 'Has huido.'; pintarCaptura(); }, lanzando));
+    } else if (rival) {
+        caja.replaceChildren(nodo('strong', `🧢 Un entrenador te reta (Nv. ${rival.nivel})`), botonDe('⚔️ Aceptar', luchar), botonDe('Ignorar', () => { rival = null; pintarCaptura(); }));
+    } else if (pesca) {
+        caja.replaceChildren(pesca === 'pica' ? botonDe('❗ ¡TIRA!', tirarCana) : botonDe('🎣 Esperando… (no tires aún)', tirarCana));
+    } else {
+        const botones = [botonDe('🔍 Buscar en la hierba', buscarSalvaje)];
+        if (zonaActual === 2) botones.push(botonDe('🎣 Pescar', pescar));
+        const vistos = capturadosEn(zonaActual).length;
+        botones.push(botonDe(vistos >= 10 ? `👑 Desafiar al jefe` : `👑 Jefe: captura ${vistos}/10 especies`, retarJefe, vistos < 10));
+        caja.replaceChildren(nodo('small', esNoche() ? '🌙 Es de noche' : '☀️ Es de día'), ...botones);
     }
     porId('bolas').replaceChildren(...Object.entries(BOLAS).map(([clave, [nombre, , mult]]) => {
         const posibilidad = salvaje ? ` · ${Math.round(probabilidad(mult))}%` : '';
         return botonDe(`${nombre} x${bolsaObjetos[clave] || 0}${posibilidad}`, () => lanzar(clave), !salvaje || lanzando || !bolsaObjetos[clave]);
     }));
-    porId('fauna').replaceChildren(...ZONAS[zonaActual].pokes.map((p, i) => {
+    porId('fauna').replaceChildren(...fauna().map((p, i) => {
         const tengo = pokedexDescubiertos.includes(p.id);
         const ficha = nodo('div', '', tengo ? 'fauna-ficha visto' : 'fauna-ficha');
         const img = document.createElement('img');
@@ -86,15 +106,80 @@ function pintarCaptura() {
     }));
 }
 
-const probabilidad = mult => Math.min(95, CAPTURA[salvaje.puesto] * (1 - zonaActual * 0.08) * mult);
-
-function buscarSalvaje() {
+const probabilidad = mult => Math.min(95, CAPTURA[salvaje.puesto] * (1 - zonaActual * 0.08) * mult * (salvaje.dulce ? 1.5 : 1) * (salvaje.gigante ? 0.6 : 1));
+const sortear = () => {
     let tirada = Math.random() * 100, puesto = 0;
     while (puesto < 9 && tirada >= PROB[puesto]) tirada -= PROB[puesto++];
-    salvaje = { ...ZONAS[zonaActual].pokes[puesto], puesto, nivel: 3 + zonaActual * 8 + Math.floor(Math.random() * 6), shiny: Math.random() < 0.02 * eventoActual().shiny };
-    porId('mensaje-captura').textContent = `¡Un ${salvaje.nombre} salvaje apareció!`;
+    return puesto;
+};
+const decir = texto => porId('mensaje-captura').textContent = texto;
+
+function aparecer(datos, mensaje) {
+    salvaje = { nivel: 3 + zonaActual * 8 + Math.floor(Math.random() * 6), shiny: Math.random() < 0.02 * eventoActual().shiny, ...datos };
+    decir(mensaje || `¡Un ${salvaje.nombre} salvaje apareció!`);
     reproducirSonido(salvaje.shiny ? 'shiny' : 'normal');
     pintarCaptura();
+}
+
+function buscarSalvaje() {
+    const suerte = Math.random();
+    if (suerte < 0.04) {
+        const dinero = 100 + Math.floor(Math.random() * 301);
+        const baya = Math.random() < 0.5 ? 'bayaCalma' : 'bayaDulce';
+        monedas += dinero; stats.ganadosTotales += dinero;
+        bolsaObjetos[baya] = (bolsaObjetos[baya] || 0) + 1;
+        decir(`🎁 ¡Un tesoro! ${dinero} 💰 y una ${BAYAS[baya][0]}.`);
+        reproducirSonido('victoria'); actualizarUI(); return pintarCaptura();
+    }
+    if (suerte < 0.08 && inventario.length) {
+        rival = { nivel: 5 + zonaActual * 10 + Math.floor(Math.random() * 10) };
+        decir(''); return pintarCaptura();
+    }
+    const puesto = sortear(), datos = { ...fauna()[puesto], puesto };
+    if (suerte > 0.95) return aparecer({ ...datos, gigante: true, nivel: 18 + zonaActual * 8 }, '😲 ¡Ha aparecido un Pokémon gigante!');
+    aparecer(datos);
+}
+
+function luchar() {
+    const mejor = Math.max(...inventario.map(p => p.nivel));
+    const gana = Math.random() < Math.min(0.9, Math.max(0.15, 0.5 + (mejor - rival.nivel) / 40));
+    const premio = gana ? 100 + rival.nivel * 8 : 0;
+    rival = null;
+    monedas += premio; stats.ganadosTotales += premio;
+    decir(gana ? `🏆 ¡Has ganado al entrenador! +${premio} 💰` : 'El entrenador te ha ganado. No pierdes nada.');
+    reproducirSonido(gana ? 'victoria' : 'golpe'); actualizarUI(); pintarCaptura();
+}
+
+function retarJefe() {
+    const [id, nombre, tipo] = JEFES[zonaActual];
+    aparecer({ id, nombre, tipo, puesto: 9, jefe: true, nivel: 25 + zonaActual * 10 }, `👑 ¡El jefe ${nombre} te planta cara!`);
+}
+
+function usarBaya(clave) {
+    const efecto = BAYAS[clave][2];
+    if (!salvaje || salvaje[efecto] || !bolsaObjetos[clave]) return;
+    bolsaObjetos[clave]--; salvaje[efecto] = true;
+    guardarPartida(); pintarCaptura();
+}
+
+function cancelarPesca() { turnoPesca++; pesca = null; }
+async function pescar() {
+    const turno = ++turnoPesca;
+    pesca = 'espera'; decir('Lanzas la caña…'); pintarCaptura();
+    await dormir(1500 + Math.random() * 2500);
+    if (turno !== turnoPesca) return;
+    pesca = 'pica'; decir('¡Ha picado!'); reproducirSonido('normal'); pintarCaptura();
+    await dormir(900);
+    if (turno !== turnoPesca) return;
+    cancelarPesca(); decir('Se ha escapado, has tardado demasiado.'); pintarCaptura();
+}
+function tirarCana() {
+    const picado = pesca === 'pica';
+    cancelarPesca();
+    if (!picado) { decir('Has tirado demasiado pronto.'); return pintarCaptura(); }
+    // Pescando hay más suerte: se queda con el más raro de dos sorteos
+    const puesto = Math.max(sortear(), sortear());
+    aparecer({ ...fauna()[puesto], puesto }, '🎣 ¡Has pescado algo!');
 }
 
 async function lanzar(clave) {
@@ -114,7 +199,7 @@ async function lanzar(clave) {
 
     if (exito) {
         capturar();
-    } else if (Math.random() < 0.25) {
+    } else if (!salvaje.calma && Math.random() < 0.25) {
         porId('mensaje-captura').textContent = `💨 ${salvaje.nombre} se ha escapado.`;
         salvaje = null;
     } else {
@@ -126,17 +211,24 @@ async function lanzar(clave) {
 
 function capturar() {
     const i = salvaje.puesto;
-    const rareza = i < 4 ? 'Comun' : i < 7 ? 'Raro' : i < 9 ? 'Epico' : 'Legendario';
+    const rareza = salvaje.jefe ? 'Legendario' : i < 4 ? 'Comun' : i < 7 ? 'Raro' : i < 9 ? 'Epico' : 'Legendario';
     const base = { Comun: 20, Raro: 60, Epico: 180, Legendario: 500 }[rareza];
     inventario.push({
         id: salvaje.id, nombre: salvaje.shiny ? `✨ ${salvaje.nombre}` : salvaje.nombre, rareza, tipo: salvaje.tipo,
-        sprite: spriteDe(salvaje.id), valorBase: salvaje.shiny ? base * 3 : base, esShiny: salvaje.shiny,
+        sprite: spriteDe(salvaje.id), valorBase: base * (salvaje.shiny ? 3 : 1) * (salvaje.gigante ? 2 : 1), esShiny: salvaje.shiny,
         instanciaId: Date.now() + Math.random(), nivel: salvaje.nivel, tieneEscudo: false
     });
     if (!pokedexDescubiertos.includes(salvaje.id)) pokedexDescubiertos.push(salvaje.id);
     stats.capturas = (stats.capturas || 0) + 1;
     if (salvaje.shiny) stats.shiniesTotales++;
     porId('mensaje-captura').textContent = `🎉 ¡Has capturado a ${salvaje.nombre}!`;
+    stats.zonas = { ...stats.zonas, [zonaActual]: [...new Set([...capturadosEn(zonaActual), salvaje.id])] };
+    if (salvaje.jefe && !(stats.jefes || []).includes(zonaActual)) {
+        const premio = 1000 * (zonaActual + 1);
+        stats.jefes = [...(stats.jefes || []), zonaActual];
+        monedas += premio; stats.ganadosTotales += premio;
+        alert(`🎁 ¡Jefe de ${ZONAS[zonaActual].nombre} capturado! +${premio} 💰`);
+    }
     salvaje = null;
     reproducirSonido('victoria');
     actualizarUI();

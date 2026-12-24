@@ -434,3 +434,6 @@ body { background: radial-gradient(circle at 10% 0, #5b2a86, transparent 40%), r
 .fauna-ficha.visto img { filter: none; }
 .oferta-bola { display: flex; flex-direction: column; gap: 6px; align-items: center; background: #0f1630; border-radius: 14px; padding: 12px; }
 .tienda-bolas { grid-column: 1 / -1; }
+
+#encuentro img.gigante { width: 210px; height: 210px; }
+#encuentro button:disabled { opacity: .5; }
