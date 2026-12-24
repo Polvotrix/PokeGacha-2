@@ -26,7 +26,7 @@ function pintarResumen() {
     const datos = [
         ['Aperturas', stats.tiradasTotales], ['Victorias', stats.victoriasTotales],
         ['Shinies', stats.shiniesTotales], ['Fusiones', stats.fusionesTotales],
-        ['Pokédex', `${pokedexDescubiertos.length}/${POKEDEX_TOTAL.length}`], ['Medallas', `${insigniasObtenidas.length}/8`]
+        ['Pokédex', `${pokedexDescubiertos.length}/${POKEDEX_TOTAL.length}`]
     ];
     document.getElementById('resumen-datos').innerHTML = datos.map(([n, v]) => `<div><strong>${v || 0}</strong><small>${n}</small></div>`).join('');
     pintarExpedicion();

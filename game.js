@@ -55,16 +55,7 @@ let indexPokeJugadorActivo = 0;
 let hpJugadorTorneoActual = 0, hpJugadorTorneoMax = 0;
 let hpRivalTorneoActual = 0, hpRivalTorneoMax = 0;
 
-const LIDERES_TORNEO_3V3 = [
-    { id: "roca", nombre: "Brock", titulo: "Líder Roca 🪨", equipoIds: [95, 74, 140], niveles: [15, 18, 22], recompensa: 1000 },
-    { id: "cascada", nombre: "Misty", titulo: "Líder Agua 💧", equipoIds: [120, 121, 130], niveles: [20, 25, 28], recompensa: 2000 },
-    { id: "trueno", nombre: "Lt. Surge", titulo: "Líder Eléctrico ⚡", equipoIds: [25, 26, 125], niveles: [25, 30, 32], recompensa: 3000 },
-    { id: "arcoiris", nombre: "Erika", titulo: "Líder Planta 🌿", equipoIds: [44, 45, 114], niveles: [30, 35, 38], recompensa: 4000 },
-    { id: "pantano", nombre: "Sabrina", titulo: "Líder Psíquico 🔮", equipoIds: [64, 65, 122], niveles: [35, 40, 42], recompensa: 5000 },
-    { id: "volcan", nombre: "Blaine", titulo: "Líder Fuego 🔥", equipoIds: [58, 59, 126], niveles: [40, 45, 48], recompensa: 6000 },
-    { id: "tierra", nombre: "Giovanni", titulo: "Jefe Equipo Rocket 🚀", equipoIds: [31, 34, 112], niveles: [45, 50, 55], recompensa: 8000 },
-    { id: "dragon", nombre: "Cintia", titulo: "Campeona de la Liga 👑", equipoIds: [445, 448, 350], niveles: [55, 60, 65], recompensa: 15000 }
-];
+
 
 let pokemonLuchador = null;
 let pokemonLuchadorTorre = null;
@@ -77,6 +68,7 @@ let liderTorreActual = null;
 let hpLiderTorreActual = 0, hpLiderTorreMax = 0;
 
 const CODIGOS_VALIDOS = {
+    "071111": { recompensa: 2000, tipo: "monedas", descripcion: "2.000 Pokedólares", infinito: true },
     "071011": { recompensa: 20000, tipo: "monedas", descripcion: "20.000 Pokedólares" },
     "UNOVA2026": { recompensa: 10000, tipo: "monedas", descripcion: "10.000 Pokedólares" }
 };
@@ -166,6 +158,11 @@ const LIDERES_TORRE = [
 ];
 
 const DEFINICION_MISIONES_DIARIAS = [
+    { id: "m_tiradas10", titulo: "🎁 Coleccionista del día", desc: "Abre 10 cápsulas", req: 10, recompensa: 800, getProgreso: () => stats.tiradasHoy || 0 },
+    { id: "m_casino10", titulo: "🎲 Racha de casino", desc: "Juega 10 veces al Casino", req: 10, recompensa: 600, getProgreso: () => stats.casinoHoy || 0 },
+    { id: "m_arena5", titulo: "🥊 Imparable", desc: "Gana 5 combates en Arena", req: 5, recompensa: 900, getProgreso: () => stats.victoriasHoy || 0 },
+    { id: "m_torre3", titulo: "🗼 Escalador", desc: "Vence 3 pisos en la Torre", req: 3, recompensa: 1000, getProgreso: () => stats.torreHoy || 0 },
+    { id: "m_fusion3", titulo: "🧪 Laboratorio", desc: "Realiza 3 fusiones", req: 3, recompensa: 900, getProgreso: () => stats.fusionesHoy || 0 },
     { id: "m_tiradas", titulo: "🔴 Tirador Novato", desc: "Abre 3 Pokéballs", req: 3, recompensa: 300, getProgreso: () => stats.tiradasHoy || 0 },
     { id: "m_casino", titulo: "🎰 Apostador", desc: "Juega 3 veces al Casino", req: 3, recompensa: 400, getProgreso: () => stats.casinoHoy || 0 },
     { id: "m_arena", titulo: "⚔️ Luchador", desc: "Gana 2 combates en Arena", req: 2, recompensa: 500, getProgreso: () => stats.victoriasHoy || 0 },
@@ -174,6 +171,15 @@ const DEFINICION_MISIONES_DIARIAS = [
 ];
 
 const DEFINICION_LOGROS = [
+    { id: "l_tiradas_100", titulo: "📦 Abrecápsulas", desc: "Abre 100 cápsulas", req: 100, recompensa: 2000, getProgreso: () => stats.tiradasTotales || 0 },
+    { id: "l_tiradas_500", titulo: "🚚 Mayorista", desc: "Abre 500 cápsulas", req: 500, recompensa: 6000, getProgreso: () => stats.tiradasTotales || 0 },
+    { id: "l_victorias_10", titulo: "🥉 Aspirante", desc: "Gana 10 combates", req: 10, recompensa: 1000, getProgreso: () => stats.victoriasTotales || 0 },
+    { id: "l_victorias_100", titulo: "🥇 Leyenda de la Arena", desc: "Gana 100 combates", req: 100, recompensa: 6000, getProgreso: () => stats.victoriasTotales || 0 },
+    { id: "l_shiny_5", titulo: "🌟 Brillo total", desc: "Consigue 5 shinies", req: 5, recompensa: 6000, getProgreso: () => stats.shiniesTotales || 0 },
+    { id: "l_fusion_10", titulo: "⚗️ Gran alquimista", desc: "Realiza 10 fusiones", req: 10, recompensa: 2500, getProgreso: () => stats.fusionesTotales || 0 },
+    { id: "l_pokedex_300", titulo: "📚 Sabio", desc: "Registra 300 Pokémon", req: 300, recompensa: 10000, getProgreso: () => pokedexDescubiertos.length },
+    { id: "l_torre_25", titulo: "🏯 Cima", desc: "Alcanza el piso 25", req: 25, recompensa: 8000, getProgreso: () => pisoTorreActual },
+    { id: "l_racha_7", titulo: "🔥 Constancia", desc: "Consigue 7 días de racha", req: 7, recompensa: 3000, getProgreso: () => stats.racha || 0 },
     { id: "l_pokedex_20", titulo: "🏅 Coleccionista", desc: "Registra 20 Pokémon", req: 20, recompensa: 1000, getProgreso: () => pokedexDescubiertos.length },
     { id: "l_pokedex_100", titulo: "🏆 Maestro Pokédex", desc: "Registra 100 Pokémon", req: 100, recompensa: 5000, getProgreso: () => pokedexDescubiertos.length },
     { id: "l_shiny_1", titulo: "✨ Cazador Shiny", desc: "Consigue 1 Pokémon Shiny", req: 1, recompensa: 3000, getProgreso: () => stats.shiniesTotales || 0 },
@@ -484,178 +490,21 @@ function renderizarColeccionGTS() {
     });
 }
 
-function renderizarSeleccionTorneo() {
-    const grid = document.getElementById('grid-seleccion-torneo'); if (!grid) return; grid.innerHTML = '';
-    const txt = (document.getElementById('input-buscar-torneo')?.value || '').toLowerCase();
-    const filtrados = inventario.filter(p => p.nombre.toLowerCase().includes(txt));
 
-    filtrados.forEach(poke => {
-        const enEquipo = equipoTorneo.some(p => p.instanciaId === poke.instanciaId);
-        const card = document.createElement('div');
-        card.className = `card-pokemon ${poke.rareza} ${poke.esShiny ? 'is-shiny' : ''}`;
-        card.innerHTML = `${poke.esShiny ? '<span class="badge-shiny">SHINY</span>' : ''}<img src="${poke.sprite}" alt="${poke.nombre}"><strong>${poke.nombre}</strong><small>Nv. ${poke.nivel}</small><button class="btn-card ${enEquipo ? 'btn-vender' : 'btn-subir'}" onclick="toggleEquipoTorneo(${poke.instanciaId})">${enEquipo ? 'Quitar' : 'Añadir 🛡️'}</button>`;
-        grid.appendChild(card);
-    });
-    document.getElementById('count-equipo-torneo').innerText = equipoTorneo.length;
-}
 
-function toggleEquipoTorneo(instanciaId) {
-    reproducirSonido('normal');
-    const idx = equipoTorneo.findIndex(p => p.instanciaId === instanciaId);
-    if (idx !== -1) { equipoTorneo.splice(idx, 1); }
-    else if (equipoTorneo.length < 3) {
-        const poke = inventario.find(p => p.instanciaId === instanciaId);
-        if (poke) equipoTorneo.push(poke);
-    } else { alert("❌ Tu equipo ya tiene 3 Pokémon."); }
-    renderizarSeleccionTorneo();
-}
 
-function renderizarMedallero() {
-    const grid = document.getElementById('grid-insignias-display'); if (!grid) return; grid.innerHTML = '';
-    LIDERES_TORNEO_3V3.forEach(l => {
-        const obt = insigniasObtenidas.includes(l.id);
-        const el = document.createElement('div');
-        el.className = `insignia-card ${obt ? 'obtenida' : ''}`;
-        el.innerHTML = `<strong>${l.titulo}</strong><br><small>${obt ? '✔️ Ganada' : 'Bloqueada'}</small>`;
-        grid.appendChild(el);
-    });
-}
 
-function actualizarInfoRivalTorneo() {
-    if (rivalTorneoIndex >= LIDERES_TORNEO_3V3.length) rivalTorneoIndex = 0;
-    const rival = LIDERES_TORNEO_3V3[rivalTorneoIndex];
-    document.getElementById('titulo-rival-torneo').innerText = `Rival ${rivalTorneoIndex + 1}: ${rival.nombre} (${rival.titulo})`;
-    document.getElementById('desc-rival-torneo').innerText = `Recompensa: +${rival.recompensa} 💰 e Insignia ${rival.titulo}`;
-}
 
-async function iniciarCombateTorneo() {
-    if (equipoTorneo.length !== 3) { alert("❌ Selecciona exactamente 3 Pokémon en tu equipo a la izquierda."); return; }
-    reproducirSonido('grito_pokemon');
 
-    const rival = LIDERES_TORNEO_3V3[rivalTorneoIndex];
-    const firstRivalId = rival.equipoIds[0];
-    const firstRivalNivel = rival.niveles[0];
 
-    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${firstRivalId}`);
-    const datos = await res.json();
 
-    pokemonRivalActivo = { nombre: datos.name, sprite: datos.sprites.front_default, nivel: firstRivalNivel, tipo: datos.types[0].type.name, indexEquipo: 0 };
-    hpRivalTorneoMax = Math.round(100 + (firstRivalNivel * 20));
-    hpRivalTorneoActual = hpRivalTorneoMax;
 
-    indexPokeJugadorActivo = 0;
-    pokemonJugadorActivo = equipoTorneo[indexPokeJugadorActivo];
-    const mult = { 'Comun': 1, 'Raro': 1.5, 'Epico': 2.2, 'Legendario': 3.5 }[pokemonJugadorActivo.rareza] || 1;
-    hpJugadorTorneoMax = Math.round(100 * mult + (pokemonJugadorActivo.nivel * 20));
-    hpJugadorTorneoActual = hpJugadorTorneoMax;
 
-    document.getElementById('nombre-lider-torneo').innerText = `${rival.nombre} (${pokemonRivalActivo.nombre})`;
-    document.getElementById('display-lider-torneo').innerHTML = `<img src="${pokemonRivalActivo.sprite}" alt="Rival">`;
-    document.getElementById('text-hp-lider-torneo').innerText = `${hpRivalTorneoActual} / ${hpRivalTorneoMax} HP`;
-    document.getElementById('hp-lider-torneo').style.width = '100%';
 
-    document.getElementById('nombre-jugador-torneo').innerText = `Tu Activo (${pokemonJugadorActivo.nombre})`;
-    document.getElementById('display-jugador-torneo').innerHTML = `<img src="${pokemonJugadorActivo.sprite}" alt="Tu Pokémon">`;
-    document.getElementById('text-hp-jugador-torneo').innerText = `${hpJugadorTorneoActual} / ${hpJugadorTorneoMax} HP`;
-    document.getElementById('hp-jugador-torneo').style.width = '100%';
 
-    document.getElementById('arena-torneo').classList.remove('hidden');
-    document.getElementById('controles-torneo').classList.remove('hidden');
-    document.getElementById('btn-desafiar-torneo').disabled = true;
 
-    mostrarResumenTorneoLiga(`🏆 ¡Comienza el combate 3v3 contra ${rival.nombre}!`, '');
-}
 
-async function cargarSiguienteRivalTorneo() {
-    const rivalInfo = LIDERES_TORNEO_3V3[rivalTorneoIndex];
-    pokemonRivalActivo.indexEquipo++;
 
-    if (pokemonRivalActivo.indexEquipo >= rivalInfo.equipoIds.length) {
-        const premioLiga = insigniasObtenidas.includes(rivalInfo.id) ? Math.round(rivalInfo.recompensa * 0.2) : rivalInfo.recompensa;
-        monedas += premioLiga; stats.ganadosTotales += premioLiga;
-        if (!insigniasObtenidas.includes(rivalInfo.id)) insigniasObtenidas.push(rivalInfo.id);
-        reproducirSonido('victoria');
-        mostrarResumenTorneoLiga(`🏆 ¡HAS GANADO EL TORNEO CONTRA ${rivalInfo.nombre}! +${premioLiga} 💰 e Insignia Obtenida 🎉`, 'ganado');
-        document.getElementById('controles-torneo').classList.add('hidden');
-        document.getElementById('btn-desafiar-torneo').disabled = false;
-        rivalTorneoIndex++;
-        actualizarInfoRivalTorneo();
-        renderizarMedallero();
-        actualizarUI();
-        return;
-    }
-
-    const nextId = rivalInfo.equipoIds[pokemonRivalActivo.indexEquipo];
-    const nextNiv = rivalInfo.niveles[pokemonRivalActivo.indexEquipo];
-    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${nextId}`);
-    const datos = await res.json();
-
-    pokemonRivalActivo = { nombre: datos.name, sprite: datos.sprites.front_default, nivel: nextNiv, tipo: datos.types[0].type.name, indexEquipo: pokemonRivalActivo.indexEquipo };
-    hpRivalTorneoMax = Math.round(100 + (nextNiv * 20));
-    hpRivalTorneoActual = hpRivalTorneoMax;
-
-    document.getElementById('nombre-lider-torneo').innerText = `${rivalInfo.nombre} (${pokemonRivalActivo.nombre})`;
-    document.getElementById('display-lider-torneo').innerHTML = `<img src="${pokemonRivalActivo.sprite}" alt="Rival">`;
-    document.getElementById('text-hp-lider-torneo').innerText = `${hpRivalTorneoActual} / ${hpRivalTorneoMax} HP`;
-    document.getElementById('hp-lider-torneo').style.width = '100%';
-}
-
-function ejecutarAtaqueTorneo() {
-    const btn = document.getElementById('btn-atacar-torneo');
-    if (!pokemonJugadorActivo || !pokemonRivalActivo || btn.disabled) return;
-    btn.disabled = true;
-    const mult = TABLA_TIPOS[pokemonJugadorActivo.tipo]?.[pokemonRivalActivo.tipo] ?? 1.0;
-    const danio = Math.max(golpe ? 5 : 0, Math.round(((18 + (pokemonJugadorActivo.nivel * 5)) * mult) * golpe));
-
-    hpRivalTorneoActual = Math.max(0, hpRivalTorneoActual - danio);
-    document.getElementById('hp-lider-torneo').style.width = `${(hpRivalTorneoActual / hpRivalTorneoMax) * 100}%`;
-    document.getElementById('text-hp-lider-torneo').innerText = `${hpRivalTorneoActual} / ${hpRivalTorneoMax} HP`;
-
-    dispararAnimacionCombate('arena-torneo', pokemonJugadorActivo.tipo, danio, mult > 1.2);
-    reproducirSonido(pokemonJugadorActivo.tipo === 'fire' ? 'ataque_fuego' : 'golpe');
-
-    if (hpRivalTorneoActual <= 0) {
-        cargarSiguienteRivalTorneo().finally(() => btn.disabled = false);
-        return;
-    }
-
-    setTimeout(() => {
-        const multR = TABLA_TIPOS[pokemonRivalActivo.tipo]?.[pokemonJugadorActivo.tipo] ?? 1.0;
-        const danioR = Math.round(((12 + (pokemonRivalActivo.nivel * 4)) * multR) * guardia);
-
-        hpJugadorTorneoActual = Math.max(0, hpJugadorTorneoActual - danioR);
-        document.getElementById('hp-jugador-torneo').style.width = `${(hpJugadorTorneoActual / hpJugadorTorneoMax) * 100}%`;
-        document.getElementById('text-hp-jugador-torneo').innerText = `${hpJugadorTorneoActual} / ${hpJugadorTorneoMax} HP`;
-
-        dispararAnimacionCombate('arena-torneo', 'normal', danioR, false);
-
-        if (hpJugadorTorneoActual <= 0) {
-            indexPokeJugadorActivo++;
-            if (indexPokeJugadorActivo >= equipoTorneo.length) {
-                reproducirSonido('derrota');
-                mostrarResumenTorneoLiga(`☠️ Todo tu equipo fue derrotado por el Líder.`, 'perdido');
-                document.getElementById('controles-torneo').classList.add('hidden');
-                document.getElementById('btn-desafiar-torneo').disabled = false;
-            } else {
-                pokemonJugadorActivo = equipoTorneo[indexPokeJugadorActivo];
-                const multP = { 'Comun': 1, 'Raro': 1.5, 'Epico': 2.2, 'Legendario': 3.5 }[pokemonJugadorActivo.rareza] || 1;
-                hpJugadorTorneoMax = Math.round(100 * multP + (pokemonJugadorActivo.nivel * 20));
-                hpJugadorTorneoActual = hpJugadorTorneoMax;
-                document.getElementById('nombre-jugador-torneo').innerText = `Tu Activo (${pokemonJugadorActivo.nombre})`;
-                document.getElementById('display-jugador-torneo').innerHTML = `<img src="${pokemonJugadorActivo.sprite}" alt="Tu Pokémon">`;
-                document.getElementById('text-hp-jugador-torneo').innerText = `${hpJugadorTorneoActual} / ${hpJugadorTorneoMax} HP`;
-                document.getElementById('hp-jugador-torneo').style.width = '100%';
-            }
-        }
-        btn.disabled = false;
-    }, 600);
-}
-
-function mostrarResumenTorneoLiga(t, c) {
-    const box = document.getElementById('resumen-torneo');
-    box.className = `resumen-combate-box ${c}`;
-    document.getElementById('texto-resumen-torneo').innerHTML = t;
-}
 
 function guardarPartida() {
     if (!idUsuarioActual) return;
@@ -755,7 +604,7 @@ function cerrarModalCodigo() { reproducirSonido('normal'); document.getElementBy
 
 function canjearCodigo() {
     const code = document.getElementById('input-codigo').value.trim().toUpperCase(); if (!code) return;
-    if ((stats.codigos || []).includes(code)) return alert('Ese código ya lo has usado.');
+    if (!CODIGOS_VALIDOS[code]?.infinito && (stats.codigos || []).includes(code)) return alert('Ese código ya lo has usado.');
     if (CODIGOS_VALIDOS[code]) {
         stats.codigos = [...(stats.codigos || []), code];
         const promo = CODIGOS_VALIDOS[code]; monedas += promo.recompensa; stats.ganadosTotales += promo.recompensa;
@@ -1301,7 +1150,6 @@ function cambiarPestana(pestana) {
     const alEntrar = {
         tienda: () => renderizarBolsaObjetos(),
         misiones: () => renderizarMisionesYLogros(),
-        torneo: () => { renderizarSeleccionTorneo(); renderizarMedallero(); actualizarInfoRivalTorneo(); },
         batalla: () => renderizarSeleccionBatalla(),
         torre: () => { document.getElementById('piso-actual-num').innerText = pisoTorreActual; renderizarSeleccionTorre(); },
         gts: () => { renderizarColeccionGTS(); renderizarTablonGTS(); },

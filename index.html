@@ -187,6 +187,7 @@
 
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
     </style>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div id="toast-container"></div>
@@ -217,7 +218,6 @@
                 <button class="btn-tab active" onclick="cambiarPestana('juego')">🎮 Juego</button>
                 <button class="btn-tab" onclick="cambiarPestana('tienda')">🏪 PokeMart</button>
                 <button class="btn-tab" onclick="cambiarPestana('misiones')">🎯 Misiones</button>
-                <button class="btn-tab" onclick="cambiarPestana('torneo')">🏆 Liga 3v3</button>
                 <button class="btn-tab" onclick="cambiarPestana('batalla')">⚔️ Arena 1v1</button>
                 <button class="btn-tab" onclick="cambiarPestana('torre')">🏰 Torre</button>
                 <button class="btn-tab" onclick="cambiarPestana('minijuego')">🎰 Casino</button>
@@ -384,56 +384,7 @@
         </main>
 
         <!-- 3. VISTA TORNEO Y LIGA POKÉMON (3v3) -->
-        <main id="vista-torneo" class="vista-seccion hidden">
-            <div class="sidebar-container">
-                <section class="gacha-section">
-                    <h2>Tu Equipo 3v3 (<span id="count-equipo-torneo">0</span>/3) 🛡️</h2>
-                    <p class="desc-intercambio">Elige 3 Pokémon para tu equipo del Torneo.</p>
-                    <input type="text" id="input-buscar-torneo" class="input-busqueda-luchador" placeholder="🔍 Buscar por nombre..." oninput="renderizarSeleccionTorneo()">
-                    <div id="grid-seleccion-torneo" class="grid-inventario" style="max-height: 380px; width: 100%;"></div>
-                </section>
-            </div>
-
-            <section class="pokedex-container-full">
-                <h2>🏆 Torneo de Líderes de Gimnasio (3v3)</h2>
-                <p class="desc-pokedex">Consigue las 8 Insignias derrotando a entrenadores legendarios con tu equipo de 3.</p>
-
-                <div class="torre-container">
-                    <div class="torre-info-card">
-                        <h3 id="titulo-rival-torneo">Rival 1: Brock (Líder Roca)</h3>
-                        <p id="desc-rival-torneo">Recompensa: +1.000 💰 e Insignia Roca 🪨</p>
-                        <button id="btn-desafiar-torneo" class="btn-primary" onclick="iniciarCombateTorneo()">⚔️ Desafiar Líder</button>
-                    </div>
-
-                    <div id="arena-torneo" class="battle-arena hidden" style="margin-top: 20px;">
-                        <div class="fighter-box" id="box-lider-torneo">
-                            <h3 id="nombre-lider-torneo">Líder</h3>
-                            <div id="display-lider-torneo" class="fighter-display"><p>-</p></div>
-                            <div class="hp-bar-bg"><div id="hp-lider-torneo" class="hp-bar-fill" style="width: 100%;"></div></div>
-                            <span id="text-hp-lider-torneo">0 / 0 HP</span>
-                        </div>
-                        <div class="vs-badge">VS</div>
-                        <div class="fighter-box" id="box-jugador-torneo">
-                            <h3 id="nombre-jugador-torneo">Tu Activo</h3>
-                            <div id="display-jugador-torneo" class="fighter-display"><p>Selecciona tu equipo</p></div>
-                            <div class="hp-bar-bg"><div id="hp-jugador-torneo" class="hp-bar-fill" style="width: 100%;"></div></div>
-                            <span id="text-hp-jugador-torneo">0 / 0 HP</span>
-                        </div>
-                    </div>
-
-                    <div id="controles-torneo" class="battle-controls hidden" style="margin-top: 15px;">
-                        <button id="btn-atacar-torneo" class="btn-primary" onclick="ejecutarAtaqueTorneo()">⚡ Atacar al Rival</button>
-                    </div>
-
-                    <div id="resumen-torneo" class="resumen-combate-box" style="margin-top: 15px;">
-                        <span id="texto-resumen-torneo">🏆 Selecciona 3 Pokémon a la izquierda para armar tu equipo.</span>
-                    </div>
-
-                    <h3 style="margin-top: 25px; font-size: 1rem; color: #facc15;">🏅 Tu Medallero de Insignias:</h3>
-                    <div id="grid-insignias-display" class="grid-insignias"></div>
-                </div>
-            </section>
-        </main>
+        
 
         <!-- 4. VISTA MISIONES -->
         <main id="vista-misiones" class="vista-seccion vista-unica hidden">
@@ -673,6 +624,7 @@
 <script src="extras.js"></script>
 <script src="gts.js"></script>
 <script src="fx.js"></script>
+<script src="casino.js"></script>
 <div id="modal-ficha" class="modal-overlay hidden"><div class="modal-content modal-codigo-content" id="ficha"></div></div>
 <script src="mas.js"></script>
 <div id="modal-tutorial" class="modal-overlay hidden"><div class="modal-content modal-codigo-content">

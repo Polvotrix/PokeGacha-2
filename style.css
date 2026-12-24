@@ -394,3 +394,23 @@ header { background: #171f3f; border-top: 5px solid #fbbf24; border-bottom-color
 #lista-historial { list-style: none; text-align: left; max-height: 50vh; overflow-y: auto; }
 #lista-historial li { padding: 8px 0; border-bottom: 1px solid #2c3761; }
 #lista-historial small { display: block; color: #8b96bd; }
+
+/* ESTILO NUEVO */
+h1, h2, h3, .logo, .btn-tab, .btn-primary { font-family: 'Fredoka', sans-serif; }
+body { background: radial-gradient(circle at 10% 0, #5b2a86, transparent 40%), radial-gradient(circle at 90% 10%, #0e6b8c, transparent 40%), radial-gradient(circle at 50% 100%, #7a1f4b, transparent 45%), #0a0e1f fixed; }
+.app-container { box-shadow: 0 0 0 1px #ffffff14, 0 30px 80px #000a; }
+.gacha-section, .inventario-section, .pokedex-container-full, .intercambio-section, .casino-card { border: 1px solid #ffffff1f; border-radius: 22px; box-shadow: inset 0 1px 0 #ffffff14, 0 12px 30px #0006; }
+.btn-primary { background: linear-gradient(#ff6b81, #e11d48); border: none; color: #fff; transition: filter .15s, transform .15s; }
+.btn-secondary { background: linear-gradient(#60a5fa, #2563eb); border: none; color: #fff; }
+.btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled), .btn-audio:hover { filter: brightness(1.15); transform: translateY(-2px); }
+.btn-audio { border-radius: 20px; background: #ffffff0f; border: 1px solid #ffffff24; }
+.card-pokemon { border-width: 2px; transition: transform .18s, box-shadow .18s; }
+.card-pokemon:hover { transform: translateY(-5px); }
+.card-mision { border-radius: 16px; background: linear-gradient(135deg, #232f5c, #161e3d); }
+.card-mision.lista { border-color: #fbbf24; box-shadow: 0 0 16px #fbbf2466; }
+.casino-card h2 { color: #fde68a; }
+#dados { font-size: 4rem; line-height: 1.2; }
+.centro { justify-content: center; flex-wrap: wrap; }
+#rasca { display: grid; grid-template-columns: repeat(3, 56px); gap: 8px; justify-content: center; margin: 10px 0; }
+#rasca button { height: 56px; font-size: 1.6rem; border-radius: 12px; border: 2px solid #fde68a; background: linear-gradient(135deg, #94a3b8, #e2e8f0, #64748b); cursor: pointer; }
+#rasca button:disabled { background: #0f1630; }

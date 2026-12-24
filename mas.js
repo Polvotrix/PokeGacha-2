@@ -13,7 +13,7 @@ const quedan = 7 - Math.floor(Date.now() / 864e5 + 3) % 7;
 document.getElementById('banner-evento').textContent = `${eventoActual().nombre} · ${quedan === 1 ? 'último día' : `quedan ${quedan} días`}`;
 
 // --- COMBATE CON 4 MOVIMIENTOS ---
-[['btn-atacar', 'btn-iniciar-batalla'], ['btn-atacar-torre', 'btn-enfrentar-piso'], ['btn-atacar-torneo', 'btn-desafiar-torneo']].forEach(([idAtaque, idInicio]) => {
+[['btn-atacar', 'btn-iniciar-batalla'], ['btn-atacar-torre', 'btn-enfrentar-piso']].forEach(([idAtaque, idInicio]) => {
     const original = document.getElementById(idAtaque);
     const atacar = original.onclick;
     let turno = 0, carga = 1;
