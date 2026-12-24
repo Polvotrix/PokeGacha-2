@@ -378,3 +378,9 @@ header { background: #171f3f; border-top: 5px solid #fbbf24; border-bottom-color
 #lista-ranking li span { margin-left: 6px; }
 #lista-ranking li strong { float: right; color: #fbbf24; }
 #lista-ranking li.yo { background: #2b3566; border-radius: 8px; }
+
+.fila-social { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; padding: 8px; background: #0f1630; border-radius: 10px; }
+.fila-social > strong, .fila-social > span { flex: 1; min-width: 140px; }
+.fila-social input, .fila-social select { background: #19223f; color: #fff; border: 1px solid #3d4b80; border-radius: 8px; padding: 7px; max-width: 100%; }
+.fila-social input[type=number] { width: 90px; }
+#vista-social h3 { margin-top: 16px; }
