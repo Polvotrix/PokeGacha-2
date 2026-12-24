@@ -3,9 +3,6 @@ let golpe = 1, guardia = 1;
 let usuarioActual = "Entrenador";
 let idUsuarioActual = localStorage.getItem('pokeGachaIdUsuario') || null;
 
-let peer = null;
-let conexionPeerActiva = null;
-
 let monedas = 500;
 let inventario = [];
 let bolsaObjetos = {
@@ -34,12 +31,6 @@ let stats = {
     tiradasTotales: 0, shiniesTotales: 0, gastadosTotales: 0, ganadosTotales: 0,
     victoriasTotales: 0, fusionesTotales: 0, tiradasHoy: 0, casinoHoy: 0,
     victoriasHoy: 0, torreHoy: 0, fusionesHoy: 0
-};
-
-let estadoPvp = {
-    enCombate: false,
-    miPokemon: null, hpMiPokemon: 0, hpMaxMiPokemon: 0,
-    rivalPokemon: null, hpRivalPokemon: 0, hpMaxRivalPokemon: 0
 };
 
 let highLowNivelActual = null;
@@ -316,155 +307,6 @@ function inicializarJugadorOnline() {
     actualizarUI();
 }
 
-function inicializarPeerJS() {
-    peer = new Peer(`pokegacha-${idUsuarioActual}`);
-    peer.on('open', () => { document.getElementById('status-online-badge').innerText = "🌐 ONLINE"; });
-    peer.on('connection', (conn) => { conexionPeerActiva = conn; configurarEventosConexion(conn); });
-}
-
-function conectarAmigoOnline() {
-    const idA = String(document.getElementById('input-nuevo-amigo').value.trim());
-    if (!idA || idA.length !== 5 || idA === String(idUsuarioActual)) { alert("❌ ID inválido."); return; }
-    document.getElementById('estado-conexion-amigo').innerText = '⏳ Conectando...';
-    configurarEventosConexion(peer.connect(`pokegacha-${idA}`));
-}
-
-function configurarEventosConexion(conn) {
-    conn.on('open', async () => {
-        conexionPeerActiva = conn;
-        const idA = conn.peer.replace('pokegacha-', '');
-        const nombreA = await nombreDeAmigo(idA);
-        document.getElementById('estado-conexion-amigo').innerText = `🟢 CONECTADO con ${nombreA}`;
-        document.getElementById('msg-sin-amigo-seleccionado').classList.add('hidden');
-        document.getElementById('zona-intercambio-amigo').classList.remove('hidden');
-        document.getElementById('nombre-amigo-intercambio').innerText = nombreA;
-        renderizarGridIntercambio();
-        alert(`🎉 ¡Conectado con ${nombreA}!`);
-    });
-
-    conn.on('data', (data) => {
-        if (data.pokemon) data.pokemon = sanearPokemon(data.pokemon);
-        if (data.lista) data.lista = data.lista.map(sanearPokemon).filter(Boolean);
-        if ('pokemon' in data && !data.pokemon) return;
-        if (data.tipo === 'pokemon_recibido') {
-            inventario.push(data.pokemon);
-            if (!pokedexDescubiertos.includes(data.pokemon.id)) pokedexDescubiertos.push(data.pokemon.id);
-            reproducirSonido('legendario');
-            actualizarUI();
-            alert(`🎁 ¡Recibiste a ${data.pokemon.nombre}!`);
-        } else if (data.tipo === 'gts_sincronizar') {
-            gtsGlobalListado = data.lista || [];
-            renderizarTablonGTS();
-        } else if (data.tipo === 'solicitud_pvp') {
-            if (confirm(`⚔️ ¡${data.nombre} te desafía a un combate PvP! ¿Aceptas?`)) {
-                iniciarCombatePvpRecibido(data.pokemon);
-                conn.send({ tipo: 'aceptar_pvp', pokemon: pokemonLuchador });
-            }
-        } else if (data.tipo === 'aceptar_pvp') {
-            comenzarLuchaPvpSync(data.pokemon);
-        } else if (data.tipo === 'ataque_pvp') {
-            procesarAtaquePvpRecibido(data.danio);
-        }
-    });
-}
-
-function enviarDesafioPvp() {
-    if (!conexionPeerActiva) { alert("❌ Necesitas estar conectado con un amigo."); return; }
-    if (!pokemonLuchador) { alert("❌ Primero selecciona tu Pokémon luchador activo en la pestaña 'Arena 1v1'."); return; }
-
-    conexionPeerActiva.send({
-        tipo: 'solicitud_pvp',
-        nombre: usuarioActual,
-        pokemon: pokemonLuchador
-    });
-    alert("⏳ Solicitud de PvP enviada a tu amigo...");
-}
-
-function iniciarCombatePvpRecibido(pokeRival) {
-    if (!pokemonLuchador) pokemonLuchador = inventario[0];
-    estadoPvp.enCombate = true;
-    estadoPvp.miPokemon = pokemonLuchador;
-    estadoPvp.rivalPokemon = pokeRival;
-
-    const multM = { 'Comun': 1, 'Raro': 1.5, 'Epico': 2.2, 'Legendario': 3.5 }[pokemonLuchador.rareza] || 1;
-    estadoPvp.hpMaxMiPokemon = Math.round(100 * multM + (pokemonLuchador.nivel * 20));
-    estadoPvp.hpMiPokemon = estadoPvp.hpMaxMiPokemon;
-
-    const multR = { 'Comun': 1, 'Raro': 1.5, 'Epico': 2.2, 'Legendario': 3.5 }[pokeRival.rareza] || 1;
-    estadoPvp.hpMaxRivalPokemon = Math.round(100 * multR + (pokeRival.nivel * 20));
-    estadoPvp.hpRivalPokemon = estadoPvp.hpMaxRivalPokemon;
-
-    actualizarUICombatePvp();
-}
-
-function comenzarLuchaPvpSync(pokeRival) {
-    estadoPvp.enCombate = true;
-    estadoPvp.miPokemon = pokemonLuchador;
-    estadoPvp.rivalPokemon = pokeRival;
-
-    const multM = { 'Comun': 1, 'Raro': 1.5, 'Epico': 2.2, 'Legendario': 3.5 }[pokemonLuchador.rareza] || 1;
-    estadoPvp.hpMaxMiPokemon = Math.round(100 * multM + (pokemonLuchador.nivel * 20));
-    estadoPvp.hpMiPokemon = estadoPvp.hpMaxMiPokemon;
-
-    const multR = { 'Comun': 1, 'Raro': 1.5, 'Epico': 2.2, 'Legendario': 3.5 }[pokeRival.rareza] || 1;
-    estadoPvp.hpMaxRivalPokemon = Math.round(100 * multR + (pokeRival.nivel * 20));
-    estadoPvp.hpRivalPokemon = estadoPvp.hpMaxRivalPokemon;
-
-    actualizarUICombatePvp();
-    alert("⚔️ ¡Tu amigo aceptó el PvP! ¡Comienza la batalla!");
-}
-
-function actualizarUICombatePvp() {
-    document.getElementById('arena-pvp-directa').classList.remove('hidden');
-    document.getElementById('controles-pvp').classList.remove('hidden');
-
-    document.getElementById('nombre-jugador-pvp').innerText = `Tú (${estadoPvp.miPokemon.nombre})`;
-    document.getElementById('display-jugador-pvp').innerHTML = `<img src="${estadoPvp.miPokemon.sprite}">`;
-    document.getElementById('text-hp-jugador-pvp').innerText = `${estadoPvp.hpMiPokemon} / ${estadoPvp.hpMaxMiPokemon} HP`;
-
-    document.getElementById('nombre-rival-pvp').innerText = `Amigo (${estadoPvp.rivalPokemon.nombre})`;
-    document.getElementById('display-rival-pvp').innerHTML = `<img src="${estadoPvp.rivalPokemon.sprite}">`;
-    document.getElementById('text-hp-rival-pvp').innerText = `${estadoPvp.hpRivalPokemon} / ${estadoPvp.hpMaxRivalPokemon} HP`;
-}
-
-function ejecutarAtaquePvp() {
-    if (!conexionPeerActiva || !estadoPvp.enCombate) return;
-    const mult = TABLA_TIPOS[estadoPvp.miPokemon.tipo]?.[estadoPvp.rivalPokemon.tipo] ?? 1.0;
-    const danio = Math.round((18 + (estadoPvp.miPokemon.nivel * 5)) * mult);
-
-    estadoPvp.hpRivalPokemon = Math.max(0, estadoPvp.hpRivalPokemon - danio);
-    document.getElementById('hp-rival-pvp').style.width = `${(estadoPvp.hpRivalPokemon / estadoPvp.hpMaxRivalPokemon) * 100}%`;
-    document.getElementById('text-hp-rival-pvp').innerText = `${estadoPvp.hpRivalPokemon} / ${estadoPvp.hpMaxRivalPokemon} HP`;
-
-    dispararAnimacionCombate('arena-pvp-directa', estadoPvp.miPokemon.tipo, danio, mult > 1.2);
-    reproducirSonido(estadoPvp.miPokemon.tipo === 'fire' ? 'ataque_fuego' : 'golpe');
-
-    conexionPeerActiva.send({ tipo: 'ataque_pvp', danio: danio });
-
-    if (estadoPvp.hpRivalPokemon <= 0) {
-        monedas += 1000;
-        stats.ganadosTotales += 1000;
-        reproducirSonido('victoria');
-        alert("🎉 ¡HAS GANADO EL COMBATE PVP EN VIVO! Recompensa: +1.000 💰");
-        document.getElementById('controles-pvp').classList.add('hidden');
-        actualizarUI();
-    }
-}
-
-function procesarAtaquePvpRecibido(danio) {
-    estadoPvp.hpMiPokemon = Math.max(0, estadoPvp.hpMiPokemon - danio);
-    document.getElementById('hp-jugador-pvp').style.width = `${(estadoPvp.hpMiPokemon / estadoPvp.hpMaxMiPokemon) * 100}%`;
-    document.getElementById('text-hp-jugador-pvp').innerText = `${estadoPvp.hpMiPokemon} / ${estadoPvp.hpMaxMiPokemon} HP`;
-
-    dispararAnimacionCombate('arena-pvp-directa', 'normal', danio, false);
-
-    if (estadoPvp.hpMiPokemon <= 0) {
-        reproducirSonido('derrota');
-        alert("😢 Fuiste derrotado por tu amigo en el PvP.");
-        document.getElementById('controles-pvp').classList.add('hidden');
-    }
-}
-
 function jugarHighLow(opcion) {
     if (monedas < 150) { alert("❌ Necesitas 150 Pokedólares."); return; }
 
@@ -624,25 +466,6 @@ function renderizarBolsaObjetos() {
     });
 }
 
-function renderizarGridIntercambio() {
-    const grid = document.getElementById('grid-inventario-intercambio'); if (!grid) return; grid.innerHTML = '';
-    inventario.forEach(poke => {
-        const card = document.createElement('div');
-        card.className = `card-pokemon ${poke.rareza} ${poke.esShiny ? 'is-shiny' : ''}`;
-        card.innerHTML = `${poke.esShiny ? '<span class="badge-shiny">SHINY</span>' : ''}<img src="${poke.sprite}" alt="${poke.nombre}"><strong>${poke.nombre}</strong><small>Nv. ${poke.nivel}</small><button class="btn-card btn-subir" onclick="enviarPokemonIntercambioOnline(${poke.instanciaId})">Enviar 🎁</button>`;
-        grid.appendChild(card);
-    });
-}
-
-function enviarPokemonIntercambioOnline(instanciaId) {
-    if (inventario.find(p => p.instanciaId === instanciaId)?.favorito) return alert('★ Quita el favorito primero.');
-    if (!conexionPeerActiva) return;
-    const idx = inventario.findIndex(p => p.instanciaId === instanciaId); if (idx === -1) return;
-    const poke = inventario.splice(idx, 1)[0];
-    conexionPeerActiva.send({ tipo: 'pokemon_recibido', pokemon: poke });
-    reproducirSonido('legendario'); actualizarUI(); renderizarGridIntercambio();
-}
-
 function renderizarColeccionGTS() {
     const grid = document.getElementById('grid-gts-coleccion'); if (!grid) return; grid.innerHTML = '';
     const txt = (document.getElementById('input-buscar-gts')?.value || '').toLowerCase();
@@ -652,34 +475,6 @@ function renderizarColeccionGTS() {
         card.innerHTML = `${poke.esShiny ? '<span class="badge-shiny">SHINY</span>' : ''}<img src="${poke.sprite}" alt="${poke.nombre}"><strong>${poke.nombre}</strong><small>Nv. ${poke.nivel}</small><button class="btn-card btn-subir" onclick="publicarEnGTS(${poke.instanciaId})">Publicar 🌐</button>`;
         grid.appendChild(card);
     });
-}
-
-function publicarEnGTS(instanciaId) {
-    if (inventario.find(p => p.instanciaId === instanciaId)?.favorito) return alert('★ Quita el favorito primero.');
-    const idx = inventario.findIndex(p => p.instanciaId === instanciaId); if (idx === -1) return;
-    const poke = inventario.splice(idx, 1)[0];
-    gtsGlobalListado.push({ ...poke, duenio: usuarioActual });
-    if (conexionPeerActiva) conexionPeerActiva.send({ tipo: 'gts_sincronizar', lista: gtsGlobalListado });
-    reproducirSonido('legendario'); actualizarUI(); renderizarColeccionGTS(); renderizarTablonGTS();
-}
-
-function renderizarTablonGTS() {
-    const grid = document.getElementById('grid-gts-tablon'); if (!grid) return; grid.innerHTML = '';
-    if (gtsGlobalListado.length === 0) { grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: #6b7280; padding: 40px;">No hay Pokémon en el GTS.</p>`; return; }
-    gtsGlobalListado.forEach((poke, i) => {
-        const card = document.createElement('div');
-        card.className = `card-pokemon ${poke.rareza} ${poke.esShiny ? 'is-shiny' : ''}`;
-        card.innerHTML = `${poke.esShiny ? '<span class="badge-shiny">SHINY</span>' : ''}<img src="${poke.sprite}" alt="${poke.nombre}"><strong>${poke.nombre}</strong><small>Nv. ${poke.nivel} (${poke.duenio})</small><button class="btn-card btn-evolucionar" onclick="reclamarDeGTS(${i})">Adquirir 📥</button>`;
-        grid.appendChild(card);
-    });
-}
-
-function reclamarDeGTS(idx) {
-    const poke = gtsGlobalListado.splice(idx, 1)[0];
-    inventario.push(poke);
-    if (!pokedexDescubiertos.includes(poke.id)) pokedexDescubiertos.push(poke.id);
-    if (conexionPeerActiva) conexionPeerActiva.send({ tipo: 'gts_sincronizar', lista: gtsGlobalListado });
-    reproducirSonido('legendario'); actualizarUI(); renderizarColeccionGTS(); renderizarTablonGTS();
 }
 
 function renderizarSeleccionTorneo() {
@@ -859,6 +654,7 @@ function guardarPartida() {
     if (!idUsuarioActual) return;
     const datos = { monedas, inventario, bolsaObjetos, pokedexDescubiertos, logrosReclamados, misionesReclamadas, generacionesReclamadas, insigniasObtenidas, stats, pisoTorreActual, rivalTorneoIndex, gtsGlobalListado, fechaMisiones };
     localStorage.setItem(`pokeGachaDatos_${idUsuarioActual}`, JSON.stringify(datos));
+    document.dispatchEvent(new Event('guardada'));
 }
 
 function cargarPartida() {
@@ -879,55 +675,6 @@ function cargarPartida() {
         fechaMisiones = data.fechaMisiones ?? '';
         rivalTorneoIndex = data.rivalTorneoIndex ?? 0;
         stats = data.stats ?? { tiradasTotales: 0, shiniesTotales: 0, gastadosTotales: 0, ganadosTotales: 0, victoriasTotales: 0, fusionesTotales: 0, tiradasHoy: 0, casinoHoy: 0, victoriasHoy: 0, torreHoy: 0, fusionesHoy: 0 };
-    }
-}
-
-function cambiarPestana(pestana) {
-    reproducirSonido('normal');
-    document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('main.vista-seccion').forEach(m => m.classList.add('hidden'));
-
-    if (pestana === 'juego') {
-        document.querySelector('button[onclick="cambiarPestana(\'juego\')"]').classList.add('active');
-        document.getElementById('vista-juego').classList.remove('hidden');
-    } else if (pestana === 'tienda') {
-        document.querySelector('button[onclick="cambiarPestana(\'tienda\')"]').classList.add('active');
-        document.getElementById('vista-tienda').classList.remove('hidden');
-        renderizarBolsaObjetos();
-    } else if (pestana === 'misiones') {
-        document.querySelector('button[onclick="cambiarPestana(\'misiones\')"]').classList.add('active');
-        document.getElementById('vista-misiones').classList.remove('hidden');
-        renderizarMisionesYLogros();
-    } else if (pestana === 'torneo') {
-        document.querySelector('button[onclick="cambiarPestana(\'torneo\')"]').classList.add('active');
-        document.getElementById('vista-torneo').classList.remove('hidden');
-        renderizarSeleccionTorneo();
-        renderizarMedallero();
-        actualizarInfoRivalTorneo();
-    } else if (pestana === 'batalla') {
-        document.querySelector('button[onclick="cambiarPestana(\'batalla\')"]').classList.add('active');
-        document.getElementById('vista-batalla').classList.remove('hidden');
-        renderizarSeleccionBatalla();
-    } else if (pestana === 'torre') {
-        document.querySelector('button[onclick="cambiarPestana(\'torre\')"]').classList.add('active');
-        document.getElementById('vista-torre').classList.remove('hidden');
-        document.getElementById('piso-actual-num').innerText = pisoTorreActual;
-        renderizarSeleccionTorre();
-    } else if (pestana === 'minijuego') {
-        document.querySelector('button[onclick="cambiarPestana(\'minijuego\')"]').classList.add('active');
-        document.getElementById('vista-minijuego').classList.remove('hidden');
-    } else if (pestana === 'amigos') {
-        document.querySelector('button[onclick="cambiarPestana(\'amigos\')"]').classList.add('active');
-        document.getElementById('vista-amigos').classList.remove('hidden');
-    } else if (pestana === 'gts') {
-        document.querySelector('button[onclick="cambiarPestana(\'gts\')"]').classList.add('active');
-        document.getElementById('vista-gts').classList.remove('hidden');
-        renderizarColeccionGTS(); renderizarTablonGTS();
-    } else if (pestana === 'pokedex') {
-        document.querySelector('button[onclick="cambiarPestana(\'pokedex\')"]').classList.add('active');
-        document.getElementById('vista-pokedex').classList.remove('hidden');
-        renderizarMaestriaGeneraciones();
-        renderizarPokedexCompleta();
     }
 }
 
@@ -1135,6 +882,7 @@ function actualizarUI() {
     document.getElementById('cant-pokemon').innerText = inventario.length;
     document.getElementById('pokedex-count').innerText = `${pokedexDescubiertos.length}/${POKEDEX_TOTAL.length}`;
     aplicarFiltrosInventario(); actualizarSlotsFusion(); verificarEstadoRecompensaDiaria(); guardarPartida();
+    document.dispatchEvent(new Event('ui'));
 }
 
 function verificarEstadoRecompensaDiaria() {
@@ -1144,12 +892,6 @@ function verificarEstadoRecompensaDiaria() {
     const dif = Date.now() - parseInt(ultimo);
     if (dif >= 86400000) { btn.disabled = false; btn.innerText = "🎁 Diario"; }
     else { btn.disabled = true; btn.innerText = `⏳ ${Math.floor((86400000 - dif) / 3600000)}h`; }
-}
-
-function reclamarDiario() {
-    reproducirSonido('legendario'); monedas += 500; stats.ganadosTotales += 500;
-    localStorage.setItem(`ultimoReclamoPokeGacha_${idUsuarioActual}`, Date.now().toString());
-    actualizarUI(); alert("🎉 ¡500 Pokedólares diarios!");
 }
 
 function obtenerPokemonAleatorioConfig() {
@@ -1184,6 +926,7 @@ async function tirarGacha(cantidad) {
     const costo = cantidad === 10 ? costoActual * 9 : costoActual; if (monedas < costo) { alert("¡Insuficientes Pokedólares!"); return; }
     monedas -= costo; stats.gastadosTotales += costo; stats.tiradasTotales += cantidad; stats.tiradasHoy += cantidad;
     tirandoGacha = true; document.getElementById('btn-tirar').disabled = true; document.getElementById('btn-tirar-10').disabled = true;
+    document.dispatchEvent(new Event('gacha-inicio'));
     actualizarUI(); reproducirSonido('tirar');
 
     const pantalla = document.getElementById('pantalla-gacha'); pantalla.innerHTML = `<div class="pokeball-grande ${maquinaActual} anim-shake"></div>`;
@@ -1217,6 +960,7 @@ async function tirarGacha(cantidad) {
         }
     } catch (e) {
         monedas += costo; stats.gastadosTotales -= costo; tirandoGacha = false;
+        document.dispatchEvent(new Event('gacha-error'));
         document.getElementById('btn-tirar').disabled = false; document.getElementById('btn-tirar-10').disabled = false;
         actualizarUI();
     }
@@ -1406,45 +1150,6 @@ function ejecutarAtaqueTorre() {
     }, 600);
 }
 
-function girarRuleta() {
-    if (monedas < 200) { alert("❌ Necesitas 200 Pokedólares."); return; }
-    monedas -= 200; stats.gastadosTotales += 200; stats.casinoHoy++; reproducirSonido('tirar');
-    const r = document.getElementById('ruleta-display'); r.innerText = "🎰 Girando...";
-    setTimeout(() => {
-        const p = Math.random() * 100; let premio = p < 5 ? 2000 : p < 20 ? 600 : p < 55 ? 250 : 0;
-        monedas += premio; if (premio > 0) stats.ganadosTotales += premio;
-        r.innerText = premio > 0 ? `🎉 ¡Premio! +${premio} 💰` : `😢 ¡Sin premio!`;
-        reproducirSonido(premio >= 600 ? 'victoria' : 'normal'); actualizarUI();
-    }, 1200);
-}
-
-function jugarTragaperras() {
-    if (monedas < 100) { alert("❌ Necesitas 100 Pokedólares."); return; }
-    monedas -= 100; stats.gastadosTotales += 100; stats.casinoHoy++; reproducirSonido('tirar');
-    const btn = document.getElementById('btn-palanca-slots'); btn.disabled = true;
-    const simbolos = ["🔴", "⚡", "💎", "7️⃣", "⭐", "🍇"];
-    const r1 = document.getElementById('reel-1'), r2 = document.getElementById('reel-2'), r3 = document.getElementById('reel-3');
-    const txt = document.getElementById('texto-resultado-slots'); txt.innerText = "🎰 Girando...";
-
-    let c = 0;
-    const timer = setInterval(() => {
-        r1.innerText = simbolos[Math.floor(Math.random() * simbolos.length)];
-        r2.innerText = simbolos[Math.floor(Math.random() * simbolos.length)];
-        r3.innerText = simbolos[Math.floor(Math.random() * simbolos.length)];
-        c++;
-        if (c > 12) {
-            clearInterval(timer);
-            const s1 = simbolos[Math.floor(Math.random() * simbolos.length)], s2 = simbolos[Math.floor(Math.random() * simbolos.length)], s3 = simbolos[Math.floor(Math.random() * simbolos.length)];
-            r1.innerText = s1; r2.innerText = s2; r3.innerText = s3;
-            let ganancia = s1 === s2 && s2 === s3 ? (s1 === "💎" || s1 === "7️⃣" ? 3000 : 1000) : (s1 === s2 || s2 === s3 || s1 === s3 ? 200 : 0);
-            monedas += ganancia; if (ganancia > 0) stats.ganadosTotales += ganancia;
-            txt.innerText = ganancia > 0 ? `✨ ¡Premio! +${ganancia} 💰` : `❌ Inténtalo de nuevo.`;
-            reproducirSonido(ganancia > 0 ? 'victoria' : 'normal');
-            btn.disabled = false; actualizarUI();
-        }
-    }, 80);
-}
-
 // AVISOS SIN BLOQUEAR EL JUEGO
 function mostrarAviso(mensaje) {
     const aviso = document.createElement('div');
@@ -1581,3 +1286,19 @@ function usarPocion(zona) {
 }
 
 setInterval(verificarEstadoRecompensaDiaria, 60000);
+function cambiarPestana(pestana) {
+    reproducirSonido('normal');
+    document.querySelectorAll('.btn-tab').forEach(b => b.classList.toggle('active', b.getAttribute('onclick') === `cambiarPestana('${pestana}')`));
+    document.querySelectorAll('main.vista-seccion').forEach(m => m.classList.toggle('hidden', m.id !== `vista-${pestana}`));
+    const alEntrar = {
+        tienda: () => renderizarBolsaObjetos(),
+        misiones: () => renderizarMisionesYLogros(),
+        torneo: () => { renderizarSeleccionTorneo(); renderizarMedallero(); actualizarInfoRivalTorneo(); },
+        batalla: () => renderizarSeleccionBatalla(),
+        torre: () => { document.getElementById('piso-actual-num').innerText = pisoTorreActual; renderizarSeleccionTorre(); },
+        gts: () => { renderizarColeccionGTS(); renderizarTablonGTS(); },
+        pokedex: () => { renderizarMaestriaGeneraciones(); renderizarPokedexCompleta(); }
+    };
+    alEntrar[pestana]?.();
+    document.dispatchEvent(new CustomEvent('pestana', { detail: pestana }));
+}

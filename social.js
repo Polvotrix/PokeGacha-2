@@ -34,6 +34,26 @@ function selectorPokemon() {
     inventario.filter(p => !p.favorito).forEach(p => s.add(new Option(`${p.nombre} (Nv. ${p.nivel})`, p.instanciaId)));
     return s;
 }
+function tarjeta(datos, etiqueta) {
+    const caja = elemento('div', '', 'mini-carta');
+    const poke = sanearPokemon(datos);
+    if (!poke) { caja.textContent = 'Sin Pokémon'; return caja; }
+    caja.classList.add(poke.rareza);
+    const img = document.createElement('img');
+    img.src = poke.sprite;
+    img.alt = poke.nombre;
+    caja.append(elemento('small', etiqueta), img, elemento('strong', poke.nombre),
+        elemento('small', `${poke.rareza} · Nv. ${poke.nivel}`), elemento('small', `${poke.tipo}${poke.esShiny ? ' · ✨ Shiny' : ''}`));
+    return caja;
+}
+// Carta que cambia según lo elegido en el selector
+function vistaPrevia(selector, etiqueta) {
+    const hueco = elemento('div');
+    const pintar = () => hueco.replaceChildren(tarjeta(inventario.find(p => p.instanciaId === Number(selector.value)), etiqueta));
+    selector.addEventListener('change', pintar);
+    pintar();
+    return hueco;
+}
 function recibirPokemon(datos) {
     const poke = sanearPokemon(datos);
     if (!poke) return;
@@ -154,17 +174,17 @@ function pintarSocial() {
 
     const entrantes = recibidos.filter(c => c.estado === 'pendiente').map(c => {
         const s = selectorPokemon();
-        return [elemento('span', `${c.de} te ofrece ${c.oferta.nombre} (Nv. ${Number(c.oferta.nivel)})`), s,
+        return [elemento('span', `${c.de} te propone un intercambio`), tarjeta(c.oferta, 'Recibes'), vistaPrevia(s, 'Entregas'), s,
             boton('Cambiar', () => responder(c, Number(s.value))), boton('Rechazar', () => responder(c, null))];
     });
     const salientes = enviados.filter(c => c.estado === 'pendiente').map(c =>
-        [elemento('span', `Esperando a ${c.para} por ${c.oferta.nombre}`), boton('Cancelar', () => cerrarCambio(c.ref))]);
+        [elemento('span', `Esperando respuesta de ${c.para}`), tarjeta(c.oferta, 'Ofreces'), boton('Cancelar', () => cerrarCambio(c.ref))]);
     rellenar('social-cambios', [...entrantes, ...salientes], 'No hay intercambios pendientes.');
 
     rellenar('social-lista', listaAmigos.map(amigo => {
         const s = selectorPokemon(), dinero = document.createElement('input');
         dinero.type = 'number'; dinero.min = 1; dinero.max = 10000; dinero.placeholder = '💰';
-        return [elemento('strong', amigo), s, boton('Ofrecer', () => ofrecer(amigo, Number(s.value))),
+        return [elemento('strong', amigo), vistaPrevia(s, 'Ofrecerías'), s, boton('Ofrecer', () => ofrecer(amigo, Number(s.value))),
             dinero, boton('Mandar', () => mandarDinero(amigo, Number(dinero.value)))];
     }), 'Todavía no tienes amigos.');
 
@@ -187,14 +207,6 @@ function iniciarSocial() {
     escuchar(col('envios').where('para', '==', miNombre), d => d.forEach(e => cobrarEnvio(e.ref).catch(console.error)));
 }
 
-const pestanaAnterior = cambiarPestana;
-cambiarPestana = function (pestana) {
-    pestanaAnterior(pestana);
-    document.getElementById('vista-social').classList.toggle('hidden', pestana !== 'social');
-    if (pestana !== 'social') return;
-    document.getElementById('tab-social').classList.add('active');
-    iniciarSocial(); pintarSocial();
-};
-const uiAnterior = actualizarUI;
-actualizarUI = function () { uiAnterior(); setTimeout(iniciarSocial); };
+document.addEventListener('pestana', e => { if (e.detail === 'social') { iniciarSocial(); pintarSocial(); } });
+document.addEventListener('ui', () => setTimeout(iniciarSocial));
 iniciarSocial();

@@ -64,14 +64,7 @@ document.querySelector('.orden-ranking').onclick = e => {
     if (e.target.dataset.campo) { campoRanking = e.target.dataset.campo; pintarRanking(); }
 };
 
-const cambiarOriginal = cambiarPestana;
-cambiarPestana = function (pestana) {
-    cambiarOriginal(pestana);
-    if (pestana !== 'ranking') return;
-    document.querySelector('button[onclick="cambiarPestana(\'ranking\')"]').classList.add('active');
-    document.getElementById('vista-ranking').classList.remove('hidden');
-    pintarRanking();
-};
+document.addEventListener('pestana', e => { if (e.detail === 'ranking') pintarRanking(); });
 
 let tutorialRevisado = false;
 function revisarTutorial() {
@@ -79,10 +72,5 @@ function revisarTutorial() {
     tutorialRevisado = true;
     if (!stats.tutorial && !stats.tiradasTotales) abrirTutorial();
 }
-const actualizarOriginal = actualizarUI;
-actualizarUI = function () {
-    actualizarOriginal();
-    enviarRanking();
-    setTimeout(revisarTutorial);
-};
+document.addEventListener('ui', () => { enviarRanking(); setTimeout(revisarTutorial); });
 revisarTutorial();

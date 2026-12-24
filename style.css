@@ -384,3 +384,7 @@ header { background: #171f3f; border-top: 5px solid #fbbf24; border-bottom-color
 .fila-social input, .fila-social select { background: #19223f; color: #fff; border: 1px solid #3d4b80; border-radius: 8px; padding: 7px; max-width: 100%; }
 .fila-social input[type=number] { width: 90px; }
 #vista-social h3 { margin-top: 16px; }
+
+.mini-carta { --tono: #6b7280; display: flex; flex-direction: column; align-items: center; width: 130px; padding: 8px; border: 2px solid var(--tono); border-radius: 12px; background: #19223f; text-align: center; text-transform: capitalize; }
+.mini-carta.Raro { --tono: #3b82f6; } .mini-carta.Epico { --tono: #a855f7; } .mini-carta.Legendario { --tono: #fbbf24; }
+.mini-carta img { width: 80px; height: 80px; image-rendering: pixelated; }

@@ -31,7 +31,7 @@ function pagar(premio) {
 }
 
 let vueltas = 0;
-girarRuleta = async function () {
+async function girarRuleta() {
     const x = apuesta;
     if (botonRuleta.disabled || !cobrar(200 * x)) return;
     botonRuleta.disabled = true;
@@ -46,7 +46,7 @@ girarRuleta = async function () {
     botonRuleta.disabled = false;
 };
 
-jugarTragaperras = async function () {
+async function jugarTragaperras() {
     const x = apuesta, boton = $('btn-palanca-slots');
     if (boton.disabled || !cobrar(100 * x)) return;
     boton.disabled = true;
@@ -78,16 +78,13 @@ const capa = $('apertura');
 const cerrarApertura = () => { capa.hidden = true; };
 capa.onclick = () => { if (capa.classList.contains('revelado')) cerrarApertura(); };
 
-const tirarOriginal = tirarGacha;
-tirarGacha = async function (cantidad) {
-    if (tirandoGacha || monedas < costoActual * (cantidad === 10 ? 9 : 1)) return tirarOriginal(cantidad);
+document.addEventListener('gacha-inicio', () => {
     capa.className = `apertura ${maquinaActual}`;
     $('apertura-centro').innerHTML = `<div class="capsula ${maquinaActual}"></div><p>Abriendo…</p>`;
     capa.hidden = false;
     document.querySelector('.glass-dome').classList.add('agitar');
-    await tirarOriginal(cantidad);
-    if (!tirandoGacha) { cerrarApertura(); alert('❌ No se pudo abrir. No se ha cobrado nada.'); }
-};
+});
+document.addEventListener('gacha-error', () => { cerrarApertura(); alert('❌ No se pudo abrir. No se ha cobrado nada.'); });
 
 new MutationObserver(() => {
     const pantalla = $('pantalla-gacha');

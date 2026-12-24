@@ -1,6 +1,6 @@
-// Cuentas, guardado en la nube y amigos
-let db = null, uid = null, miNombre = '', amigos = [], temporizador = null;
-const guardarLocal = guardarPartida;
+// Cuentas, guardado en la nube
+let db = null, uid = null, miNombre = '', temporizador = null;
+
 const claveDiario = () => `ultimoReclamoPokeGacha_${idUsuarioActual}`;
 const pendiente = () => `pokePendiente_${uid}`;
 
@@ -59,14 +59,12 @@ async function cargarCuenta(usuario) {
     idUsuarioActual = id;
     localStorage.setItem('pokeGachaIdUsuario', id);
     if (datos.diario) localStorage.setItem(claveDiario(), datos.diario);
-    amigos = datos.amigos || [];
 
-    guardarPartida = () => {
-        guardarLocal();
+    document.addEventListener('guardada', () => {
         localStorage.setItem(pendiente(), '1');
         clearTimeout(temporizador);
         temporizador = setTimeout(subirPartida, 2000);
-    };
+    });
     inicializarJugadorOnline();
     document.getElementById('nombre-usuario-display').innerText = usuarioActual = miNombre;
     document.getElementById('login').classList.add('hidden');
@@ -76,48 +74,6 @@ async function cargarCuenta(usuario) {
 
 function latido() {
     db.collection('perfiles').doc(miNombre).set({ uid, idJugador: idUsuarioActual, visto: Date.now() }).catch(console.error);
-}
-
-async function nombreDeAmigo(id) {
-    try {
-        const res = await db.collection('perfiles').where('idJugador', '==', id).limit(1).get();
-        return res.empty ? 'tu amigo' : res.docs[0].id;
-    } catch (e) { return 'tu amigo'; }
-}
-
-async function agregarAmigo() {
-    const nombre = document.getElementById('input-amigo-nombre').value.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,16}$/.test(nombre) || nombre === miNombre || amigos.includes(nombre)) return alert('Escribe otro nombre de usuario.');
-    if (!uid) return alert('Inicia sesión primero.');
-    if (!(await db.collection('perfiles').doc(nombre).get()).exists) return alert('Ese usuario no existe.');
-    amigos.push(nombre);
-    await db.collection('usuarios').doc(uid).set({ amigos }, { merge: true });
-    document.getElementById('input-amigo-nombre').value = '';
-    pintarAmigos();
-}
-
-async function pintarAmigos() {
-    const perfiles = await Promise.all(amigos.map(n => db.collection('perfiles').doc(n).get()));
-    const lista = document.getElementById('lista-amigos');
-    lista.innerHTML = '';
-    perfiles.forEach((doc, i) => {
-        const p = doc.data();
-        if (!p) return;
-        const enLinea = Date.now() - p.visto < 150000;
-        const fila = document.createElement('div');
-        fila.className = 'card-amigo';
-        fila.innerHTML = `<span>${enLinea ? '🟢' : '⚪'} ${amigos[i]}</span>`;
-        const boton = document.createElement('button');
-        boton.className = 'btn-action-top';
-        boton.textContent = 'Conectar';
-        boton.disabled = !enLinea;
-        boton.onclick = () => {
-            document.getElementById('input-nuevo-amigo').value = p.idJugador;
-            conectarAmigoOnline();
-        };
-        fila.appendChild(boton);
-        lista.appendChild(fila);
-    });
 }
 
 async function cerrarSesion() {

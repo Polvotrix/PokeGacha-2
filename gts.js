@@ -18,7 +18,7 @@ function escucharGTS() {
     });
 }
 
-renderizarTablonGTS = function () {
+function renderizarTablonGTS() {
     escucharGTS();
     const grid = document.getElementById('grid-gts-tablon');
     grid.innerHTML = '';
@@ -37,9 +37,9 @@ renderizarTablonGTS = function () {
         grid.appendChild(card);
     });
     if (!grid.children.length) grid.textContent = 'No hay Pokémon en el GTS.';
-};
+}
 
-publicarEnGTS = async function (instanciaId) {
+async function publicarEnGTS(instanciaId) {
     if (!uid) return alert('Inicia sesión para usar la GTS.');
     const poke = inventario.find(p => p.instanciaId === instanciaId);
     if (!poke || gtsOcupado) return;
@@ -57,7 +57,7 @@ publicarEnGTS = async function (instanciaId) {
         inventario.push(poke);
         alert('❌ No se pudo publicar. Conservas tu Pokémon.');
     } finally { gtsOcupado = false; renderizarColeccionGTS(); }
-};
+}
 
 async function recogerDeGTS(ref) {
     if (gtsOcupado) return;

@@ -79,7 +79,7 @@ document.getElementById('grid-inventario').addEventListener('click', async e => 
 });
 
 // --- RACHA DIARIA ---
-reclamarDiario = async function () {
+async function reclamarDiario() {
     const clave = `ultimoReclamoPokeGacha_${idUsuarioActual}`;
     const desde = Date.now() - Number(localStorage.getItem(clave) || 0);
     if (desde < 86400000) return;
@@ -104,4 +104,4 @@ reclamarDiario = async function () {
         monedas += 1000; actualizarUI();
         alert('No se pudo abrir el premio especial: recibes 1.000 💰 a cambio.');
     }
-};
+}
