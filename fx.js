@@ -79,6 +79,7 @@ const cerrarApertura = () => { capa.hidden = true; };
 capa.onclick = () => { if (capa.classList.contains('revelado')) cerrarApertura(); };
 
 document.addEventListener('gacha-inicio', () => {
+    if (ajustes.rapido || !ajustes.animaciones) return;
     capa.className = `apertura ${maquinaActual}`;
     $('apertura-centro').innerHTML = `<div class="capsula ${maquinaActual}"></div><p>Abriendo…</p>`;
     capa.hidden = false;
@@ -90,7 +91,7 @@ new MutationObserver(() => {
     const pantalla = $('pantalla-gacha');
     if (pantalla.querySelector('.pokeball-grande')) return;
     document.querySelector('.glass-dome').classList.remove('agitar');
-    if (!pantalla.querySelector('img')) return cerrarApertura(); // x10 usa su propia ventana
+    if (!pantalla.querySelector('img') || ajustes.rapido || !ajustes.animaciones) return cerrarApertura(); // x10 usa su propia ventana
     const poke = inventario[inventario.length - 1];
     const chispas = Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15}deg;--d:${110 + Math.random() * 130}px"></i>`).join('');
     capa.className = `apertura revelado r-${poke.rareza} ${poke.esShiny ? 'shiny' : ''}`;

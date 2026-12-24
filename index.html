@@ -208,6 +208,8 @@
 <button class="btn-audio btn-peligro" onclick="reiniciarProgreso()">🗑️ Reiniciar</button>
 <button class="btn-audio" onclick="abrirTutorial()">❓ Ayuda</button>
 <button class="btn-audio" onclick="instalarApp()">📲 Instalar</button>
+<button class="btn-audio" onclick="abrirHistorial()">📜 Historial</button>
+<button class="btn-audio" onclick="abrirAjustes()">⚙️ Ajustes</button>
 <button id="btn-diario" class="btn-diario" onclick="reclamarDiario()">🎁 Diario</button>
                 <div id="monedas-display">💰 <span id="cant-monedas">500</span> Pokedólares</div>
             </div>
@@ -679,6 +681,16 @@
 </div></div>
 <script src="ranking.js"></script>
 <script src="social.js"></script>
+<div id="modal-historial" class="modal-overlay hidden"><div class="modal-content modal-codigo-content">
+<h2>Historial</h2><ul id="lista-historial"></ul>
+<button class="btn-secondary" onclick="this.closest('.modal-overlay').classList.add('hidden')">Cerrar</button></div></div>
+<div id="modal-ajustes" class="modal-overlay hidden"><div class="modal-content modal-codigo-content">
+<h2>Ajustes</h2>
+<label class="ajuste">Volumen <input type="range" id="aj-volumen" min="0" max="100"></label>
+<label class="ajuste">Animaciones <input type="checkbox" id="aj-animaciones"></label>
+<label class="ajuste">Apertura rápida <input type="checkbox" id="aj-rapido"></label>
+<button class="btn-secondary" onclick="this.closest('.modal-overlay').classList.add('hidden')">Cerrar</button></div></div>
+<script src="ajustes.js"></script>
 <script src="pvp.js"></script>
 </body>
 </html>

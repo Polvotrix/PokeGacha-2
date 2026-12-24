@@ -100,6 +100,7 @@ function iniciarPvp() {
         foto.docChanges().forEach(cambio => {
             const d = cambio.doc.data();
             if (cambio.type === 'added' && d.estado === 'reto' && d.para === miNombre) alert(`⚔️ ${d.de} te reta a un combate.`);
+            if (cambio.type === 'modified' && d.estado === 'fin') alert(d.ganador === miNombre ? `⚔️ Ganaste a ${d.jugadores.find(n => n !== miNombre)}.` : `⚔️ ${d.ganador} te ha ganado.`);
             if (cambio.type === 'modified' && d.estado === 'jugando' && d.turno === miNombre) alert('⚔️ Es tu turno.');
         });
         combates = foto.docs.map(d => ({ ...d.data(), ref: d.ref }));

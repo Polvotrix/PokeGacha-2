@@ -119,7 +119,7 @@ async function cerrarCambio(ref) {
         if (!d) return;
         recibirPokemon(d.estado === 'aceptado' ? d.respuesta : d.oferta);
         await guardarYa();
-        alert(d.estado === 'aceptado' ? `✅ ${d.para} aceptó tu intercambio.` : 'Tu Pokémon ha vuelto a tu colección.');
+        alert(d.estado === 'aceptado' ? `✅ ${d.para} aceptó tu intercambio.` : '🔄 Intercambio cerrado: tu Pokémon ha vuelto.');
     } finally { cerrando.delete(ref.id); }
 }
 
@@ -197,9 +197,9 @@ function iniciarSocial() {
     socialActivo = true;
     const fallo = e => { console.error(e); alert('No se pudo cargar Amigos. Revisa las reglas de Firestore.'); };
     const escuchar = (consulta, al) => consulta.onSnapshot(f => { al(f.docs.map(d => ({ ...d.data(), ref: d.ref }))); pintarSocial(); }, fallo);
-    escuchar(col('solicitudes').where('para', '==', miNombre), d => solicitudes = d);
+    escuchar(col('solicitudes').where('para', '==', miNombre), d => { solicitudes = d; d.forEach(s => registrar(`📨 ${s.de} te envió una solicitud.`)); });
     escuchar(col('amistades').where('miembros', 'array-contains', miNombre), d => listaAmigos = d.map(a => a.miembros.find(n => n !== miNombre)));
-    escuchar(col('intercambios').where('para', '==', miNombre), d => recibidos = d);
+    escuchar(col('intercambios').where('para', '==', miNombre), d => { recibidos = d; d.filter(c => c.estado === 'pendiente').forEach(c => registrar(`🔄 ${c.de} te ofreció ${c.oferta.nombre}.`, c.creado)); });
     escuchar(col('intercambios').where('de', '==', miNombre), d => {
         enviados = d;
         d.filter(c => c.estado !== 'pendiente').forEach(c => cerrarCambio(c.ref).catch(console.error));

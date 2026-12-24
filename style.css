@@ -388,3 +388,9 @@ header { background: #171f3f; border-top: 5px solid #fbbf24; border-bottom-color
 .mini-carta { --tono: #6b7280; display: flex; flex-direction: column; align-items: center; width: 130px; padding: 8px; border: 2px solid var(--tono); border-radius: 12px; background: #19223f; text-align: center; text-transform: capitalize; }
 .mini-carta.Raro { --tono: #3b82f6; } .mini-carta.Epico { --tono: #a855f7; } .mini-carta.Legendario { --tono: #fbbf24; }
 .mini-carta img { width: 80px; height: 80px; image-rendering: pixelated; }
+
+.sin-animaciones *, .sin-animaciones *::before, .sin-animaciones *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+.ajuste { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#lista-historial { list-style: none; text-align: left; max-height: 50vh; overflow-y: auto; }
+#lista-historial li { padding: 8px 0; border-bottom: 1px solid #2c3761; }
+#lista-historial small { display: block; color: #8b96bd; }

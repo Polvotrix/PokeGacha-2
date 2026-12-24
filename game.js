@@ -1,3 +1,10 @@
+const ajustes = (() => { try { return { volumen: 100, animaciones: true, rapido: false, ...JSON.parse(localStorage.getItem('pokeAjustes')) }; } catch (e) { return { volumen: 100, animaciones: true, rapido: false }; } })();
+function salidaAudio() {
+    const salida = audioCtx.createGain();
+    salida.gain.value = ajustes.volumen / 100;
+    salida.connect(audioCtx.destination);
+    return salida;
+}
 const valorVenta = p => Math.round(p.valorBase * 0.5) + p.nivel * 2;
 let golpe = 1, guardia = 1;
 let usuarioActual = "Entrenador";
@@ -200,7 +207,7 @@ function reproducirSonido(tipo, subTipo = '') {
         osc.frequency.linearRampToValueAtTime(100, ah + 0.25);
         gain.gain.setValueAtTime(0.12, ah);
         gain.gain.linearRampToValueAtTime(0, ah + 0.25);
-        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.connect(gain); gain.connect(salidaAudio());
         osc.start(ah); osc.stop(ah + 0.25);
     } 
     else if (tipo === 'ataque_fuego') {
@@ -209,7 +216,7 @@ function reproducirSonido(tipo, subTipo = '') {
         osc.frequency.setValueAtTime(300, ah);
         osc.frequency.exponentialRampToValueAtTime(80, ah + 0.3);
         gain.gain.setValueAtTime(0.2, ah); gain.gain.linearRampToValueAtTime(0, ah + 0.3);
-        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.connect(gain); gain.connect(salidaAudio());
         osc.start(ah); osc.stop(ah + 0.3);
     }
     else if (tipo === 'ataque_electrico') {
@@ -219,7 +226,7 @@ function reproducirSonido(tipo, subTipo = '') {
         osc.frequency.setValueAtTime(200, ah + 0.05);
         osc.frequency.setValueAtTime(1000, ah + 0.1);
         gain.gain.setValueAtTime(0.2, ah); gain.gain.linearRampToValueAtTime(0, ah + 0.2);
-        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.connect(gain); gain.connect(salidaAudio());
         osc.start(ah); osc.stop(ah + 0.2);
     }
     else if (tipo === 'victoria') {
@@ -230,7 +237,7 @@ function reproducirSonido(tipo, subTipo = '') {
             osc.type = 'square'; osc.frequency.setValueAtTime(freq, ah + (idx * 0.12));
             gain.gain.setValueAtTime(0.15, ah + (idx * 0.12));
             gain.gain.linearRampToValueAtTime(0, ah + (idx * 0.12) + 0.1);
-            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.connect(gain); gain.connect(salidaAudio());
             osc.start(ah + (idx * 0.12)); osc.stop(ah + (idx * 0.12) + 0.1);
         });
     }
@@ -240,7 +247,7 @@ function reproducirSonido(tipo, subTipo = '') {
         osc.frequency.setValueAtTime(300, ah);
         osc.frequency.linearRampToValueAtTime(100, ah + 0.5);
         gain.gain.setValueAtTime(0.2, ah); gain.gain.linearRampToValueAtTime(0, ah + 0.5);
-        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.connect(gain); gain.connect(salidaAudio());
         osc.start(ah); osc.stop(ah + 0.5);
     }
     else {
@@ -943,7 +950,7 @@ async function tirarGacha(cantidad) {
                 pantalla.innerHTML = `<img src="${poke.sprite}" width="75" class="anim-reveal" alt="${poke.nombre}">`;
                 tirandoGacha = false; document.getElementById('btn-tirar').disabled = false; document.getElementById('btn-tirar-10').disabled = false;
                 actualizarUI();
-            }, 1500);
+            }, ajustes.rapido ? 150 : 1500);
         } else {
             let list = [];
             for (let i = 0; i < 10; i++) {
@@ -956,7 +963,7 @@ async function tirarGacha(cantidad) {
                 reproducirSonido('legendario'); pantalla.innerHTML = `<span class="placeholder-text">¡x10 Abiertas!</span>`; mostrarModalX10(list);
                 tirandoGacha = false; document.getElementById('btn-tirar').disabled = false; document.getElementById('btn-tirar-10').disabled = false;
                 actualizarUI();
-            }, 1500);
+            }, ajustes.rapido ? 150 : 1500);
         }
     } catch (e) {
         monedas += costo; stats.gastadosTotales -= costo; tirandoGacha = false;
@@ -1152,6 +1159,7 @@ function ejecutarAtaqueTorre() {
 
 // AVISOS SIN BLOQUEAR EL JUEGO
 function mostrarAviso(mensaje) {
+    document.dispatchEvent(new CustomEvent('aviso', { detail: String(mensaje) }));
     const aviso = document.createElement('div');
     aviso.className = 'toast';
     aviso.textContent = mensaje;
