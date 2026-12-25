@@ -646,7 +646,7 @@ async function buscarRival() {
 function ejecutarAtaque() {
     if (!pokemonLuchador || !pokemonRival || hpJugadorActual <= 0 || hpRivalActual <= 0) return;
     const mult = TABLA_TIPOS[pokemonLuchador.tipo]?.[pokemonRival.tipo] ?? 1.0;
-    const danio = Math.max(golpe ? 5 : 0, Math.round(((15 + (pokemonLuchador.nivel * 5)) * mult) * golpe));
+    const danio = Math.max(golpe ? 5 : 0, Math.round(((15 + (pokemonLuchador.nivel * 5)) * Math.max(0.6, mult)) * golpe));
 
     hpRivalActual = Math.max(0, hpRivalActual - danio);
     document.getElementById('hp-rival').style.width = `${(hpRivalActual / hpRivalMax) * 100}%`;
@@ -938,14 +938,30 @@ function renderizarPokedexCompleta() {
     });
 }
 
+// Posibles rivales por tramos de 5 pisos
+const RIVALES_TORRE = [
+    [19, 41, 74, 66, 63, 92, 129, 133, 161, 263],
+    [25, 58, 77, 95, 104, 123, 203, 228, 304, 328],
+    [59, 65, 68, 94, 130, 212, 229, 297, 405, 448],
+    [131, 143, 214, 230, 306, 330, 407, 461, 466, 530],
+    [149, 248, 373, 376, 445, 473, 609, 612, 635, 637]
+];
+function rivalDeTorre(idLider) {
+    const lista = [...RIVALES_TORRE[Math.min(RIVALES_TORRE.length - 1, Math.floor((pisoTorreActual - 1) / 5))], idLider];
+    return lista[Math.floor(Math.random() * lista.length)];
+}
+
 async function iniciarPisoTorre() {
     if (!pokemonLuchadorTorre) { alert("❌ Selecciona un Pokémon para la Torre."); return; }
     reproducirSonido('grito_pokemon');
     const dp = LIDERES_TORRE.find(l => l.piso === pisoTorreActual) || LIDERES_TORRE[LIDERES_TORRE.length - 1];
 
-    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${dp.idPoke}`); const datos = await res.json();
+    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${rivalDeTorre(dp.idPoke)}`); const datos = await res.json();
     liderTorreActual = { tipo: datos.types[0].type.name, nombre: dp.nombre, pokemonNombre: datos.name, sprite: datos.sprites.front_default, nivel: pisoTorreActual * 5, recompensa: dp.recompensa };
     hpLiderTorreMax = Math.round(150 + (pisoTorreActual * 50)); hpLiderTorreActual = hpLiderTorreMax;
+    hpJugadorTorreActual = hpJugadorTorreMax;
+    document.getElementById('hp-jugador-torre').style.width = '100%';
+    document.getElementById('text-hp-jugador-torre').innerText = `${hpJugadorTorreActual} / ${hpJugadorTorreMax} HP`;
 
     document.getElementById('nombre-lider-torre').innerText = `${liderTorreActual.nombre} (${liderTorreActual.pokemonNombre})`;
     document.getElementById('display-lider-torre').innerHTML = `<img src="${liderTorreActual.sprite}" alt="Líder">`;
@@ -961,7 +977,7 @@ function ejecutarAtaqueTorre() {
     const btn = document.getElementById('btn-atacar-torre');
     if (btn.disabled) return;
     btn.disabled = true;
-    const danio = Math.max(golpe ? 5 : 0, Math.round((20 + (pokemonLuchadorTorre.nivel * 6)) * golpe * (TABLA_TIPOS[pokemonLuchadorTorre.tipo]?.[liderTorreActual.tipo] ?? 1)));
+    const danio = Math.max(golpe ? 5 : 0, Math.round((20 + (pokemonLuchadorTorre.nivel * 6)) * golpe * Math.max(0.6, TABLA_TIPOS[pokemonLuchadorTorre.tipo]?.[liderTorreActual.tipo] ?? 1)));
     hpLiderTorreActual = Math.max(0, hpLiderTorreActual - danio);
     document.getElementById('hp-lider-torre').style.width = `${(hpLiderTorreActual / hpLiderTorreMax) * 100}%`;
     document.getElementById('text-hp-lider-torre').innerText = `${hpLiderTorreActual} / ${hpLiderTorreMax} HP`;

@@ -1,14 +1,14 @@
 // Captura Salvaje
-// Cada zona: 10 Pokémon (número,nombre,tipo), del más común al más raro
+// Cada zona: 15 Pokémon (número,nombre,tipo), del más común al más raro
 const ZONAS = [
-    ['Pradera', 0, '16,pidgey,normal 19,rattata,normal 10,caterpie,bug 13,weedle,bug 21,spearow,normal 29,nidoran-f,poison 43,oddish,grass 25,pikachu,electric 133,eevee,normal 1,bulbasaur,grass'],
-    ['Cueva', 10, '41,zubat,poison 74,geodude,rock 50,diglett,ground 46,paras,bug 66,machop,fighting 27,sandshrew,ground 35,clefairy,fairy 95,onix,rock 104,cubone,ground 147,dratini,dragon'],
-    ['Costa', 25, '72,tentacool,water 129,magikarp,water 98,krabby,water 118,goldeen,water 54,psyduck,water 90,shellder,water 120,staryu,water 7,squirtle,water 131,lapras,water 134,vaporeon,water'],
-    ['Volcán', 50, '58,growlithe,fire 77,ponyta,fire 37,vulpix,fire 218,slugma,fire 322,numel,fire 240,magby,fire 4,charmander,fire 126,magmar,fire 59,arcanine,fire 146,moltres,fire'],
-    ['Cumbre', 80, '220,swinub,ice 361,snorunt,ice 215,sneasel,dark 227,skarmory,steel 246,larvitar,rock 371,bagon,dragon 374,beldum,steel 143,snorlax,normal 149,dragonite,dragon 150,mewtwo,psychic']
+    ['Pradera', 0, '16,pidgey,normal 19,rattata,normal 10,caterpie,bug 13,weedle,bug 161,sentret,normal 21,spearow,normal 263,zigzagoon,normal 29,nidoran-f,poison 43,oddish,grass 187,hoppip,grass 396,starly,normal 25,pikachu,electric 133,eevee,normal 1,bulbasaur,grass 152,chikorita,grass'],
+    ['Cueva', 10, '41,zubat,poison 74,geodude,rock 50,diglett,ground 46,paras,bug 293,whismur,normal 66,machop,fighting 27,sandshrew,ground 304,aron,steel 35,clefairy,fairy 95,onix,rock 104,cubone,ground 524,roggenrola,rock 529,drilbur,ground 147,dratini,dragon 443,gible,dragon'],
+    ['Costa', 25, '72,tentacool,water 129,magikarp,water 98,krabby,water 118,goldeen,water 278,wingull,water 54,psyduck,water 90,shellder,water 120,staryu,water 116,horsea,water 7,squirtle,water 158,totodile,water 258,mudkip,water 393,piplup,water 131,lapras,water 134,vaporeon,water'],
+    ['Volcán', 50, '58,growlithe,fire 77,ponyta,fire 37,vulpix,fire 218,slugma,fire 322,numel,fire 240,magby,fire 324,torkoal,fire 554,darumaka,fire 4,charmander,fire 155,cyndaquil,fire 126,magmar,fire 636,larvesta,bug 59,arcanine,fire 136,flareon,fire 146,moltres,fire'],
+    ['Cumbre', 80, '220,swinub,ice 361,snorunt,ice 459,snover,grass 215,sneasel,dark 363,spheal,ice 227,skarmory,steel 613,cubchoo,ice 246,larvitar,rock 371,bagon,dragon 374,beldum,steel 633,deino,dark 143,snorlax,normal 149,dragonite,dragon 144,articuno,ice 150,mewtwo,psychic']
 ].map(([nombre, req, lista]) => ({ nombre, req, pokes: lista.split(' ').map(t => { const [id, n, tipo] = t.split(','); return { id: Number(id), nombre: n, tipo }; }) }));
-const PROB = [22, 18, 15, 12, 10, 8, 6, 4, 3, 2];
-const CAPTURA = [80, 75, 68, 60, 52, 45, 38, 28, 20, 12];
+const PROB = [14, 12, 11, 10, 9, 8, 7, 6, 5, 4, 4, 3, 3, 2, 2];
+const CAPTURA = [82, 78, 74, 70, 65, 60, 54, 48, 42, 36, 32, 28, 22, 18, 12];
 const BOLAS = { pokeball: ['Poké Ball', 50, 1, ''], superball: ['Super Ball', 120, 1.5, 'super'], ultraball: ['Ultra Ball', 300, 2.2, 'ultra'] };
 const spriteDe = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
 
@@ -109,7 +109,7 @@ function pintarCaptura() {
 const probabilidad = mult => Math.min(95, CAPTURA[salvaje.puesto] * (1 - zonaActual * 0.08) * mult * (salvaje.dulce ? 1.5 : 1) * (salvaje.gigante ? 0.6 : 1));
 const sortear = () => {
     let tirada = Math.random() * 100, puesto = 0;
-    while (puesto < 9 && tirada >= PROB[puesto]) tirada -= PROB[puesto++];
+    while (puesto < PROB.length - 1 && tirada >= PROB[puesto]) tirada -= PROB[puesto++];
     return puesto;
 };
 const decir = texto => porId('mensaje-captura').textContent = texto;
@@ -152,7 +152,7 @@ function luchar() {
 
 function retarJefe() {
     const [id, nombre, tipo] = JEFES[zonaActual];
-    aparecer({ id, nombre, tipo, puesto: 9, jefe: true, nivel: 25 + zonaActual * 10 }, `👑 ¡El jefe ${nombre} te planta cara!`);
+    aparecer({ id, nombre, tipo, puesto: 14, jefe: true, nivel: 25 + zonaActual * 10 }, `👑 ¡El jefe ${nombre} te planta cara!`);
 }
 
 function usarBaya(clave) {
@@ -190,7 +190,7 @@ async function lanzar(clave) {
     bolsaObjetos[clave]--;
     guardarPartida();
     pintarCaptura();
-    const bola = nodo('div', '', `capsula bola-lanzada ${estilo}`);
+    const bola = nodo('div', '', `pokeball-grande bola-lanzada ${estilo}`);
     porId('encuentro').append(bola);
     porId('mensaje-captura').textContent = '…';
     reproducirSonido('tirar');
@@ -211,7 +211,7 @@ async function lanzar(clave) {
 
 function capturar() {
     const i = salvaje.puesto;
-    const rareza = salvaje.jefe ? 'Legendario' : i < 4 ? 'Comun' : i < 7 ? 'Raro' : i < 9 ? 'Epico' : 'Legendario';
+    const rareza = salvaje.jefe ? 'Legendario' : i < 6 ? 'Comun' : i < 11 ? 'Raro' : i < 13 ? 'Epico' : 'Legendario';
     const base = { Comun: 20, Raro: 60, Epico: 180, Legendario: 500 }[rareza];
     inventario.push({
         id: salvaje.id, nombre: salvaje.shiny ? `✨ ${salvaje.nombre}` : salvaje.nombre, rareza, tipo: salvaje.tipo,

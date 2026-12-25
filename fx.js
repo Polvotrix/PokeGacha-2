@@ -81,7 +81,7 @@ capa.onclick = () => { if (capa.classList.contains('revelado')) cerrarApertura()
 document.addEventListener('gacha-inicio', () => {
     if (ajustes.rapido || !ajustes.animaciones) return;
     capa.className = `apertura ${maquinaActual}`;
-    $('apertura-centro').innerHTML = `<div class="capsula ${maquinaActual}"></div><p>Abriendo…</p>`;
+    $('apertura-centro').innerHTML = `<div class="pokeball-grande apertura-bola ${maquinaActual}"></div><p>Abriendo…</p>`;
     capa.hidden = false;
     document.querySelector('.glass-dome').classList.add('agitar');
 });
