@@ -657,6 +657,7 @@ function ejecutarAtaque() {
 
     if (hpRivalActual <= 0) {
         const premio = (60 + (pokemonRival.nivel * 6)) * eventoActual().arena;
+        darXP(pokemonLuchador, 40 + pokemonRival.nivel * 4);
         monedas += premio; stats.ganadosTotales += premio; stats.victoriasTotales++; stats.victoriasHoy++;
         reproducirSonido('victoria');
         document.getElementById('btn-atacar').disabled = true; document.getElementById('btn-iniciar-batalla').disabled = false;
@@ -987,6 +988,7 @@ function ejecutarAtaqueTorre() {
 
     if (hpLiderTorreActual <= 0) {
         monedas += liderTorreActual.recompensa; stats.ganadosTotales += liderTorreActual.recompensa; stats.torreHoy++;
+        darXP(pokemonLuchadorTorre, 60 + pisoTorreActual * 15);
         reproducirSonido('victoria');
         document.getElementById('controles-torre').classList.add('hidden');
         if (pisoTorreActual < LIDERES_TORRE.length) pisoTorreActual++; else pisoTorreActual = 1;

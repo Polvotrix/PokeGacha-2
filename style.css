@@ -434,3 +434,10 @@ body { background: radial-gradient(circle at 10% 0, #5b2a86, transparent 40%), r
 
 .apertura-bola.pokeball-grande { width: 130px; height: 130px; animation: cargar 1.5s ease-in forwards; }
 .apertura-bola::after { transform: translate(-50%, -50%) scale(2); }
+
+#panel-equipo { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.hueco-equipo { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 76px; background: #0f1630; color: #fff; border: 2px dashed #3d4b80; border-radius: 12px; cursor: pointer; }
+.hueco-equipo img { width: 100%; max-width: 56px; image-rendering: pixelated; }
+.hueco-equipo:first-child { border-color: #fbbf24; }
+.vida-salvaje { width: 180px; height: 10px; background: #111827; border-radius: 6px; overflow: hidden; }
+.vida-salvaje div { height: 100%; background: #22c55e; }

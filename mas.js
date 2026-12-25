@@ -67,7 +67,8 @@ document.getElementById('grid-inventario').addEventListener('click', async e => 
         <div class="ficha-datos">Cargando…</div>
         <p>${PIEDRAS_POR_ID[poke.id] ? 'Evoluciona con piedra' : evo ? `Evoluciona al nivel ${evo.nivel}` : 'No tiene más evoluciones disponibles'}</p>`;
     card.querySelectorAll('.btn-card').forEach(b => ficha.appendChild(b.cloneNode(true)));
-    ficha.insertAdjacentHTML('beforeend', '<button class="btn-secondary">Cerrar</button>');
+    ficha.appendChild(botonEquipo(poke));
+    ficha.insertAdjacentHTML('beforeend', `<small>Experiencia: ${poke.xp || 0} / ${poke.nivel * 20}</small><button class="btn-secondary">Cerrar</button>`);
     modalFicha.classList.remove('hidden');
     const datos = ficha.querySelector('.ficha-datos');
     try {

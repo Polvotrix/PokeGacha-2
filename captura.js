@@ -79,7 +79,13 @@ function pintarCaptura() {
         const etiqueta = `${salvaje.jefe ? '👑 Jefe ' : salvaje.gigante ? 'Gigante ' : ''}${salvaje.shiny ? '✨ ' : ''}${salvaje.nombre} · Nv. ${salvaje.nivel}`;
         const bayas = Object.entries(BAYAS).map(([clave, [nombre, , efecto, ayuda]]) =>
             botonDe(salvaje[efecto] ? `${nombre} ✔` : `${nombre} x${bolsaObjetos[clave] || 0} (${ayuda})`, () => usarBaya(clave), lanzando || salvaje[efecto] || !bolsaObjetos[clave]));
-        caja.replaceChildren(img, nodo('strong', etiqueta), ...bayas, botonDe('🏃 Huir', () => { salvaje = null; porId('mensaje-captura').textContent = 'Has huido.'; pintarCaptura(); }, lanzando));
+        const vida = nodo('div', '', 'vida-salvaje');
+        const relleno = nodo('div');
+        relleno.style.width = `${salvaje.hp}%`;
+        vida.append(relleno);
+        const lider = equipo()[0];
+        const atacar = botonDe(lider ? `⚔️ Atacar con ${lider.nombre}` : '⚔️ Añade un Pokémon a tu equipo', atacarSalvaje, !lider || lanzando);
+        caja.replaceChildren(img, nodo('strong', etiqueta), vida, atacar, ...bayas, botonDe('🏃 Huir', () => { salvaje = null; porId('mensaje-captura').textContent = 'Has huido.'; pintarCaptura(); }, lanzando));
     } else if (rival) {
         caja.replaceChildren(nodo('strong', `🧢 Un entrenador te reta (Nv. ${rival.nivel})`), botonDe('⚔️ Aceptar', luchar), botonDe('Ignorar', () => { rival = null; pintarCaptura(); }));
     } else if (pesca) {
@@ -106,7 +112,7 @@ function pintarCaptura() {
     }));
 }
 
-const probabilidad = mult => Math.min(95, CAPTURA[salvaje.puesto] * (1 - zonaActual * 0.08) * mult * (salvaje.dulce ? 1.5 : 1) * (salvaje.gigante ? 0.6 : 1));
+const probabilidad = mult => Math.min(95, CAPTURA[salvaje.puesto] * (1 - zonaActual * 0.08) * mult * (salvaje.dulce ? 1.5 : 1) * (salvaje.gigante ? 0.6 : 1) * (1 + (100 - salvaje.hp) / 60));
 const sortear = () => {
     let tirada = Math.random() * 100, puesto = 0;
     while (puesto < PROB.length - 1 && tirada >= PROB[puesto]) tirada -= PROB[puesto++];
@@ -115,7 +121,7 @@ const sortear = () => {
 const decir = texto => porId('mensaje-captura').textContent = texto;
 
 function aparecer(datos, mensaje) {
-    salvaje = { nivel: 3 + zonaActual * 8 + Math.floor(Math.random() * 6), shiny: Math.random() < 0.02 * eventoActual().shiny, ...datos };
+    salvaje = { hp: 100, nivel: 3 + zonaActual * 8 + Math.floor(Math.random() * 6), shiny: Math.random() < 0.02 * eventoActual().shiny, ...datos };
     decir(mensaje || `¡Un ${salvaje.nombre} salvaje apareció!`);
     reproducirSonido(salvaje.shiny ? 'shiny' : 'normal');
     pintarCaptura();
@@ -153,6 +159,24 @@ function luchar() {
 function retarJefe() {
     const [id, nombre, tipo] = JEFES[zonaActual];
     aparecer({ id, nombre, tipo, puesto: 14, jefe: true, nivel: 25 + zonaActual * 10 }, `👑 ¡El jefe ${nombre} te planta cara!`);
+}
+
+function atacarSalvaje() {
+    const lider = equipo()[0];
+    if (!salvaje || !lider || lanzando) return;
+    const tipo = Math.max(0.6, TABLA_TIPOS[lider.tipo]?.[salvaje.tipo] ?? 1);
+    const danio = Math.round(Math.min(60, Math.max(8, 25 + (lider.nivel - salvaje.nivel) * 1.5)) * tipo * (0.8 + Math.random() * 0.4));
+    salvaje.hp = Math.max(0, salvaje.hp - danio);
+    reproducirSonido('golpe');
+    if (!salvaje.hp) {
+        decir(`${salvaje.nombre} se ha debilitado. Ya no puedes capturarlo.`);
+        darXP(lider, 20 + salvaje.nivel * 3);
+        salvaje = null; actualizarUI();
+    } else if (!salvaje.calma && Math.random() < 0.08) {
+        decir(`💨 ${salvaje.nombre} ha huido.`);
+        salvaje = null;
+    } else decir(`${lider.nombre} quita un ${Math.min(danio, 100)}% de vida.`);
+    pintarCaptura();
 }
 
 function usarBaya(clave) {
@@ -229,6 +253,7 @@ function capturar() {
         monedas += premio; stats.ganadosTotales += premio;
         alert(`🎁 ¡Jefe de ${ZONAS[zonaActual].nombre} capturado! +${premio} 💰`);
     }
+    if (equipo()[0]) darXP(equipo()[0], 15 + salvaje.nivel * 2);
     salvaje = null;
     reproducirSonido('victoria');
     actualizarUI();
